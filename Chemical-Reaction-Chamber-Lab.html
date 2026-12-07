@@ -1,0 +1,1557 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reaction Chamber Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Lexend:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: lab bench — substance shelf | reaction chamber over a burner | observation notebook */
+:root{
+  --bg:#eef2f5; --panel:#ffffff; --ink:#17212b; --muted:#5b6876; --line:#d3dbe3;
+  --chamber:#f8fbfd; --react:#0b8a8a; --react-soft:#d9f1f0; --prod:#7a4cc2; --prod-soft:#ece4fa;
+  --flame:#f07d1a; --flame-soft:#fde8d4; --accent:#1f5fbf; --ok:#1d7a46; --ok-soft:#dcf2e5; --no:#b4432b; --no-soft:#f9e1da; --water:#2f7fc8;
+  --f-display:"Bricolage Grotesque", "Trebuchet MS", system-ui, sans-serif;
+  --f-body:"Lexend", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10161d; --panel:#18212b; --ink:#e6edf3; --muted:#98a6b4; --line:#2b3845;
+  --chamber:#0c1218; --react:#3cc7c2; --react-soft:#123534; --prod:#b18cf0; --prod-soft:#2a2040;
+  --flame:#ff9a3d; --flame-soft:#3a2614; --accent:#6ea2ff; --ok:#4cc38a; --ok-soft:#173527; --no:#ff7b5c; --no-soft:#3d1f17; --water:#5aa9ec; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10161d; --panel:#18212b; --ink:#e6edf3; --muted:#98a6b4; --line:#2b3845;
+  --chamber:#0c1218; --react:#3cc7c2; --react-soft:#123534; --prod:#b18cf0; --prod-soft:#2a2040;
+  --flame:#ff9a3d; --flame-soft:#3a2614; --accent:#6ea2ff; --ok:#4cc38a; --ok-soft:#173527; --no:#ff7b5c; --no-soft:#3d1f17; --water:#5aa9ec; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:18px 32px}
+.wrap{max-width:1280px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 20px}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(26px,4vw,38px);line-height:1;margin:0;letter-spacing:-.01em;text-wrap:balance}
+h1 span{color:var(--flame)}
+.sub{color:var(--muted);margin:4px 0 0;max-width:62ch}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:50%;border:3px solid;vertical-align:-2px;margin-right:6px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+.grid>.shelf{grid-column:1;grid-row:1}.grid>.bench{grid-column:1;grid-row:2}.grid>.side{grid-column:2;grid-row:1 / span 2}
+@media (max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.grid>.shelf,.grid>.bench,.grid>.side{grid-column:1;grid-row:auto}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+h2{font-family:var(--f-display);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:0 0 10px}
+.shelf{padding:12px 14px}
+.shelf .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:6px}
+.shelf .note{margin-top:8px}
+.shelf h2{margin-bottom:8px}
+.sp{display:flex;align-items:flex-start;gap:8px;padding:6px 6px 6px 8px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.sp svg{flex:0 0 40px;height:30px;margin-top:4px}
+.sp .btns{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap}
+.sp .nm{flex:1;min-width:0;line-height:1.15}
+.sp .nm b{font-family:var(--f-mono);font-size:14px;display:block}
+.sp .nm small{color:var(--muted);font-size:12px;display:block}
+.sp button{font:600 12.5px var(--f-body);border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:7px;padding:3px 8px;cursor:pointer}
+.sp button:hover{border-color:var(--react);color:var(--react)}
+.note{font-size:12.5px;color:var(--muted);margin:10px 0 0}
+.bench{display:flex;flex-direction:column;gap:10px;padding:12px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{font:600 14px var(--f-body);border-radius:9px;padding:8px 13px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--accent)}
+.btn.spark{background:var(--flame);border-color:var(--flame);color:#fff}
+.btn.spark:hover{filter:brightness(1.06)}
+.btn:focus-visible,.sp button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.energy{display:flex;align-items:center;gap:10px;flex:1 1 260px;min-width:0;padding:6px 12px;border-radius:9px;background:var(--flame-soft)}
+.energy label{font-weight:600;font-size:14px;white-space:nowrap}
+.energy input{flex:1;min-width:80px;accent-color:var(--flame)}
+.energy output{font-family:var(--f-mono);font-weight:700;width:46px;text-align:right;color:var(--flame)}
+.toggles{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.toggles label{display:flex;gap:6px;align-items:center;cursor:pointer}
+canvas{display:block;width:100%;border-radius:10px;touch-action:none}
+.status{font-size:14px;padding:9px 12px;border-radius:9px;background:var(--bg);border:1px dashed var(--line);min-height:40px}
+.status b{color:var(--flame)}
+.side{display:flex;flex-direction:column;gap:12px}
+.rp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.col h3{margin:0 0 6px;font:600 13px var(--f-display);letter-spacing:.06em;text-transform:uppercase}
+.col.r h3{color:var(--react)} .col.p h3{color:var(--prod)}
+.col ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.col li{display:flex;justify-content:space-between;gap:6px;font-family:var(--f-mono);font-size:14px;padding:4px 8px;border-radius:7px}
+.col.r li{background:var(--react-soft)} .col.p li{background:var(--prod-soft)}
+.col li span:last-child{font-variant-numeric:tabular-nums;font-weight:700}
+.col .empty{font-family:var(--f-body);font-size:12.5px;color:var(--muted);background:none;padding:4px 0}
+.eqs{display:flex;flex-direction:column;gap:8px}
+.eq{font-family:var(--f-mono);font-size:14px;padding:8px 10px;border-radius:9px;border:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+.eq .rx{color:var(--react);font-weight:700} .eq .px{color:var(--prod);font-weight:700}
+.eq .arrow{display:inline-flex;flex-direction:column;align-items:center;line-height:1;font-size:11px;color:var(--flame);font-family:var(--f-body)}
+.eq .arrow b{font-size:18px}
+.eq .times{margin-left:auto;font-size:12px;color:var(--muted);font-family:var(--f-body)}
+table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{padding:5px 4px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--muted);font-size:12px}
+td.el{font-family:var(--f-mono);font-weight:700;display:flex;align-items:center;gap:6px}
+td.el i{width:12px;height:12px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.25)}
+.th-r{color:var(--react)!important}.th-p{color:var(--prod)!important}
+.mh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;margin-bottom:12px}.mh h2{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:500 13px var(--f-body);padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chip:hover{border-color:var(--accent)}.chip:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.chip .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--prod);margin-left:6px;vertical-align:1px}
+.mbox{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:14px;align-items:stretch}
+@media (max-width:760px){.mbox{grid-template-columns:minmax(0,1fr)}.march svg{transform:rotate(90deg)}}
+.mside{border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.mside.r{background:var(--react-soft);border:2px dashed var(--react)}.mside.p{background:var(--prod-soft);border:2px solid var(--prod)}
+.mside h3{margin:0;font:600 13px var(--f-display);letter-spacing:.07em;text-transform:uppercase}
+.mside.r h3{color:var(--react)}.mside.p h3{color:var(--prod)}
+.groups{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}
+.group{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 10px;border-radius:10px;background:var(--panel);min-width:0;max-width:100%}
+.group .ms{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;align-items:center;max-width:300px}
+.group b{font-family:var(--f-mono);font-size:14px}
+.group small{color:var(--muted);font-size:12px}
+.tally{font-family:var(--f-mono);font-size:13px;display:flex;gap:6px 12px;flex-wrap:wrap;margin-top:auto;padding-top:8px;border-top:1px solid var(--line)}
+.tally span{display:inline-flex;align-items:center;gap:5px}.tally i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.march{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--flame);font-weight:600;font-size:13px;text-align:center}
+.stag{display:inline-flex;align-items:center;gap:5px;font:600 12px var(--f-body);padding:3px 9px;border-radius:999px;border:1.5px solid currentColor;flex-wrap:wrap;justify-content:center;text-align:center}
+.stag svg{width:18px;height:14px;flex:none}
+.stag em{flex-basis:100%;font-style:normal;font-weight:500;font-size:11px}
+.stag.solid{color:#8a5a2b;background:#f3e6d6}.stag.liquid{color:#1f6fb8;background:#dceafa}.stag.gas{color:#4f7d8c;background:#e3f1f4}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .stag.solid{color:#e2b585;background:#3a2a1a}:root:not([data-theme="light"]) .stag.liquid{color:#8cc2f5;background:#15304a}:root:not([data-theme="light"]) .stag.gas{color:#9ed2df;background:#163038}}
+:root[data-theme="dark"] .stag.solid{color:#e2b585;background:#3a2a1a}:root[data-theme="dark"] .stag.liquid{color:#8cc2f5;background:#15304a}:root[data-theme="dark"] .stag.gas{color:#9ed2df;background:#163038}
+.stnote{margin:0;font-size:11.5px;color:var(--muted)}
+.mnote{margin:10px 0 0;font-size:13.5px;color:var(--muted)}
+.mnote b{color:var(--ink)}
+.modes{display:inline-flex;gap:4px;padding:3px;border-radius:10px;background:var(--bg);border:1px solid var(--line);margin-bottom:10px;max-width:100%}
+.mode{font:600 13px var(--f-body);padding:7px 14px;border-radius:8px;border:0;background:none;color:var(--muted);cursor:pointer}
+.mode[aria-pressed="true"]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.mode:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.scale{width:100%;max-width:300px;display:block;margin:0 auto}
+.sc-base,.sc-post,.sc-beam{fill:var(--muted)}
+.sc-str{stroke:var(--muted);stroke-width:1.5;fill:none}
+.sc-pan.l{fill:var(--react-soft);stroke:var(--react);stroke-width:2}.sc-pan.r{fill:var(--prod-soft);stroke:var(--prod);stroke-width:2}
+.sc-v{font:700 13px var(--f-mono);fill:var(--ink)}
+.sc-l{font:500 10px var(--f-body);fill:var(--muted)}
+.massrow{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;justify-content:center;margin-top:6px;font-variant-numeric:tabular-nums}
+.massrow b{font-family:var(--f-mono)}.mr b{color:var(--react)}.mp b{color:var(--prod)}
+.view{display:flex;flex-direction:column;gap:16px}
+.views{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--panel);border:1px solid var(--line);align-self:flex-start;max-width:100%;flex-wrap:wrap}
+.vtab{font:600 15px var(--f-display);padding:9px 18px;border-radius:9px;border:0;background:none;color:var(--muted);cursor:pointer}
+.vtab[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.vtab:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wbtn{background:var(--water);border-color:var(--water);color:#fff}
+.opentag{font-size:12.5px;font-weight:600;color:var(--muted);border:1px dashed var(--line);border-radius:999px;padding:5px 10px;margin-left:auto}
+.restab td{vertical-align:middle}
+.restab td:first-child{font-size:13px}
+.res{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;text-align:center}
+.restab td small{color:var(--muted);font-size:11.5px}.restab td b{font-family:var(--f-mono)}
+.res.ok{background:var(--ok-soft);color:var(--ok)}.res.no{background:var(--no-soft);color:var(--no)}.res.wait{background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.look{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:13.5px}
+.look .ok{color:var(--ok)}.look .no{color:var(--no)}
+.hright{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+@media (max-width:720px){.hright{align-items:flex-start}}
+.casebtn{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.casebtn[aria-pressed="true"]{background:var(--panel);color:var(--ink);border-color:var(--line)}
+.sp:has(.unkicon){border-color:var(--flame);background:var(--flame-soft)}
+.case{display:flex;flex-direction:column;gap:14px;padding:16px;border-color:var(--flame)}
+@media (min-width:1100px){
+  body.case-open{padding-left:calc(408px + max(16px, env(safe-area-inset-left, 0px)))}
+  body.case-open .case{position:fixed;left:0;top:0;bottom:0;width:408px;overflow-y:auto;z-index:30;border-radius:0;border-width:0 2px 0 0;
+    padding-top:calc(18px + env(safe-area-inset-top, 0px));padding-bottom:calc(28px + env(safe-area-inset-bottom, 0px));padding-left:max(18px, env(safe-area-inset-left, 0px));padding-right:18px}
+}
+.case-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.eyebrow{margin:0;font:700 12px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--flame)}
+.case-top h2{margin:2px 0 0;font:800 26px/1.05 var(--f-display);color:var(--ink);letter-spacing:-.01em;text-transform:none}
+.btn.small{font-size:13px;padding:5px 10px}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.steps li{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
+.steps span{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 13px var(--f-mono);border:2px solid var(--line);color:var(--muted);background:var(--panel)}
+.steps small{font-size:10.5px;line-height:1.15;color:var(--muted)}
+.steps li.now span{border-color:var(--flame);background:var(--flame);color:#fff}.steps li.now small{color:var(--ink);font-weight:600}
+.steps li.done span{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.case h4{margin:0 0 6px;font:600 12px var(--f-display);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.suspects{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px}
+.sus{position:relative;border:1px solid var(--line);border-radius:9px;padding:6px 8px;background:var(--bg);display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.sus b{font-family:var(--f-mono);font-size:13.5px}.sus span{font-size:13px;font-weight:600}.sus small{font-size:11px;color:var(--muted)}
+.sus.out{opacity:.5}.sus.out b,.sus.out span{text-decoration:line-through}
+.sus i{align-self:flex-start;margin-top:4px;font:700 9.5px var(--f-body);font-style:normal;letter-spacing:.06em;text-transform:uppercase;color:var(--no);border:1.5px solid var(--no);border-radius:4px;padding:0 4px}
+.sus.out i{opacity:1}
+.stage{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:12px}
+.stage h3{margin:0;font:700 20px/1.15 var(--f-display);display:flex;flex-direction:column;gap:2px}
+.snum{font:600 12px var(--f-body);color:var(--muted)}
+.stage>p{margin:0}
+.story p{margin:0 0 8px;max-width:65ch}.story p:last-child{margin-bottom:0}
+.namefield{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
+.namefield input,.q textarea{font:15px var(--f-body);padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.q textarea{resize:vertical}
+.tasks{list-style:none;margin:0;padding:10px 12px;display:flex;flex-direction:column;gap:8px;background:var(--flame-soft);border-radius:10px}
+.tasks li{position:relative;padding-left:28px;font-size:14px}
+.tasks li::before{content:"";position:absolute;left:0;top:1px;width:18px;height:18px;border-radius:5px;border:2px solid var(--flame);background:var(--panel)}
+.tasks li.ok::before{background:var(--ok);border-color:var(--ok)}
+.tasks li.ok::after{content:"";position:absolute;left:6px;top:4px;width:5px;height:10px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.tasks li.ok{color:var(--muted)}
+.golink{font:600 14px var(--f-body);color:var(--accent);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
+.tip{margin:0;font-size:13px;color:var(--muted);padding-left:10px;border-left:3px solid var(--line)}
+.q{display:flex;flex-direction:column;gap:6px;padding-top:10px;border-top:1px dashed var(--line)}
+.qp{margin:0;font-weight:600}
+.opts{display:flex;flex-direction:column;gap:4px}
+.opt{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border-radius:8px;border:1px solid var(--line);cursor:pointer;font-size:14px}
+.opt:hover{border-color:var(--flame)}.opt input{margin-top:3px;accent-color:var(--flame)}
+.opt.gone{opacity:.6}.opt em{font-size:12px;color:var(--muted)}
+.checkbtn{align-self:flex-start;font-size:13.5px;padding:6px 12px}
+.fb{margin:0;font-size:13.5px;padding:7px 10px;border-radius:8px}.fb.ok{background:var(--ok-soft);color:var(--ok)}.fb.no{background:var(--no-soft);color:var(--no)}
+.navrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.navnote,.copymsg{margin:0;font-size:12.5px;color:var(--muted)}
+.report{white-space:pre-wrap;font:12.5px/1.5 var(--f-mono);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;margin:0;max-height:340px;overflow:auto}
+.linkbtn{align-self:flex-start;background:none;border:0;padding:0;color:var(--muted);font:13px var(--f-body);text-decoration:underline;cursor:pointer}
+.confirm{font-size:13px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.mode.tooth{color:var(--prod)}
+.mode.tooth[aria-pressed="true"]{background:var(--prod);color:#fff}
+.chal{border:2px solid var(--prod);background:var(--prod-soft);border-radius:12px;padding:8px 12px;display:flex;flex-direction:column;gap:4px}
+.chal-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+.chal p{margin:0;max-width:75ch;font-size:14px}
+.chal-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.chal h3{margin:0;font:800 17px var(--f-display);color:var(--prod)}
+.chal-sub{font-size:13px;color:var(--muted)}
+.ingr{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:6px}
+.ingr div{background:var(--panel);border-radius:8px;padding:6px 9px;display:flex;flex-direction:column;font-size:12.5px;line-height:1.3}
+.ingr b{font:700 14px var(--f-mono)}
+.goals{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px}
+.goals li{position:relative;padding-left:22px;font-size:13px}
+.goals li::before{content:"";position:absolute;left:0;top:2px;width:16px;height:16px;border-radius:50%;border:2px solid var(--prod);background:var(--panel)}
+.goals li.ok::before{background:var(--ok);border-color:var(--ok)}
+.goals li.ok::after{content:"";position:absolute;left:5.5px;top:5px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.goals li.ok{color:var(--ok)}
+.chal-read{font:600 12.5px var(--f-mono)!important;color:var(--ink)}
+.chal details p{margin:6px 0 0}
+.chal details{font-size:13.5px}.chal summary{cursor:pointer;font-weight:600;color:var(--prod)}.chal ol{margin:6px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.try ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:65ch}
+.try li::marker{color:var(--flame);font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Reaction <span>Chamber</span> Lab</h1>
+      <p class="sub">Add substances to the chamber, then add energy. Watch the atoms in the reactants break apart and rearrange into new products.</p>
+    </div>
+    <div class="hright">
+    <button type="button" class="btn casebtn" id="caseOpen" aria-pressed="false">STEM Case: Creekside Spill</button>
+    <div class="legend" aria-label="Legend">
+      <span><i style="border-color:var(--react)"></i>Reactant molecule</span>
+      <span><i style="border-color:var(--prod)"></i>Product molecule</span>
+      <span><i style="border-color:var(--flame);border-radius:3px"></i>Energy added</span>
+    </div>
+    </div>
+  </header>
+
+  <aside class="case panel" id="casePanel" hidden aria-label="STEM case file"></aside>
+
+  <nav class="views" aria-label="Choose a lab">
+    <button type="button" class="vtab" data-view="reactView" aria-pressed="true">Chemical reactions</button>
+    <button type="button" class="vtab" data-view="solView" aria-pressed="false">Solubility</button>
+  </nav>
+
+  <div id="reactView" class="view">
+  <div class="grid">
+    <section class="panel shelf" aria-labelledby="shelf-h">
+      <div class="modes" role="group" aria-label="Choose what to add">
+        <button type="button" class="mode" data-mode="mol" aria-pressed="true">Molecules</button>
+        <button type="button" class="mode" data-mode="free" aria-pressed="false">Free play: atoms</button>
+        <button type="button" class="mode tooth" data-mode="tooth" aria-pressed="false">Elephant toothpaste</button>
+      </div>
+      <h2 id="shelf-h">Substances</h2>
+      <div class="list" id="shelf"></div>
+      <p class="note" id="shelfNote">Not every mix reacts. Some substances need more energy than others.</p>
+    </section>
+
+    <section class="panel bench" aria-label="Reaction chamber">
+      <div class="controls">
+        <button class="btn" id="play" type="button" aria-pressed="false">❚❚ Pause</button>
+        <button class="btn spark" id="spark" type="button" title="A quick burst of energy, like a spark">⚡ Spark</button>
+        <button class="btn" id="reset" type="button">Empty chamber</button>
+        <div class="energy">
+          <label for="energy">🔥 Energy added</label>
+          <input type="range" id="energy" min="0" max="100" value="0" step="1">
+          <output id="eout" for="energy">0%</output>
+        </div>
+      </div>
+      <div class="chal" id="chal" hidden>
+        <div class="chal-row"><h3>Elephant toothpaste</h3><ul class="goals" id="goals"></ul></div>
+        <p class="chal-read" id="chRead"></p>
+        <details><summary>How it works and questions</summary>
+          <p>Hydrogen peroxide (H₂O₂) breaks down into water and oxygen gas. Mix <b>H₂O₂</b> (makes the gas), <b>Soap</b> (traps the gas in bubbles) and <b>KI</b> (a catalyst: speeds up the reaction but is not used up). Add the soap before the reaction starts. More H₂O₂ makes more foam.</p>
+          <ol>
+            <li>What happens to the size of the foam when you double the hydrogen peroxide? When you halve it?</li>
+            <li>Count the KI before and after the reaction. Was any used up? What does a catalyst do?</li>
+            <li>Where does the gas inside the foam come from? Which atoms is it made of?</li>
+            <li>Why do you think the cork popped off? What would happen in a real sealed bottle?</li>
+          </ol>
+        </details>
+      </div>
+      <canvas id="cv" aria-label="Reaction chamber showing molecules moving and colliding" role="img"></canvas>
+      <div class="toggles">
+        <label><input type="checkbox" id="tLabels" checked> Show formulas</label>
+        <label><input type="checkbox" id="tRings" checked> Color-code reactants and products</label>
+        <label><input type="checkbox" id="tSlow"> Slow motion</label>
+      </div>
+      <div class="status" id="status" aria-live="polite"></div>
+    </section>
+
+    <aside class="side">
+      <section class="panel" aria-labelledby="rp-h">
+        <h2 id="rp-h">In the chamber now</h2>
+        <div class="rp">
+          <div class="col r"><h3>Reactants</h3><ul id="rList"></ul></div>
+          <div class="col p"><h3>Products</h3><ul id="pList"></ul></div>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="eq-h">
+        <h2 id="eq-h">Reactions observed</h2>
+        <div class="eqs" id="eqs"></div>
+      </section>
+      <section class="panel" aria-labelledby="at-h">
+        <h2 id="at-h">Atom count</h2>
+        <table>
+          <thead><tr><th>Atom</th><th class="th-r">In reactants</th><th class="th-p">In products</th><th>Total</th></tr></thead>
+          <tbody id="atoms"></tbody>
+        </table>
+        <p class="note">The total never changes. Atoms are rearranged, not created or destroyed.</p>
+      </section>
+      <section class="panel" aria-labelledby="mass-h">
+        <h2 id="mass-h">Conservation of mass</h2>
+        <svg class="scale" viewBox="0 0 260 128" role="img" aria-labelledby="scaleDesc">
+          <desc id="scaleDesc">A balance scale comparing the mass you added with the mass in the chamber now. It stays level.</desc>
+          <path class="sc-base" d="M100 122h60l-10-10h-40z"/>
+          <rect class="sc-post" x="127" y="22" width="6" height="92" rx="2"/>
+          <circle class="sc-post" cx="130" cy="22" r="6"/>
+          <rect class="sc-beam" x="28" y="19" width="204" height="6" rx="3"/>
+          <path class="sc-str" d="M40 25l-18 44M40 25l18 44M220 25l-18 44M220 25l18 44"/>
+          <path class="sc-pan l" d="M14 69h52a26 12 0 0 1-52 0z"/>
+          <path class="sc-pan r" d="M194 69h52a26 12 0 0 1-52 0z"/>
+          <text class="sc-v" x="40" y="62" text-anchor="middle" id="massL">0 u</text>
+          <text class="sc-v" x="220" y="62" text-anchor="middle" id="massR">0 u</text>
+          <text class="sc-l" x="44" y="100" text-anchor="middle">Mass you added</text>
+          <text class="sc-l" x="214" y="100" text-anchor="middle">Mass in chamber</text>
+        </svg>
+        <div class="massrow"><span class="mr">Reactants <b id="massRx">0 u</b></span><span class="mp">Products <b id="massPx">0 u</b></span><span>Change <b id="massD">0 u</b></span></div>
+        <p class="note">Mass in atomic mass units (u): H = 1, C = 12, N = 14, O = 16, Na = 23, Cl = 35.5, K = 39, Ca = 40, Fe = 55.8. Mass moves from reactants to products, but the total stays the same. No mass is created or destroyed.</p>
+      </section>
+    </aside>
+  </div>
+
+  <section class="panel" aria-labelledby="model-h">
+    <div class="mh"><h2 id="model-h">Reaction model</h2><div class="chips" id="chips" role="group" aria-label="Choose a reaction to model"></div></div>
+    <div id="model"></div>
+  </section>
+
+  <section class="panel try" aria-labelledby="try-h">
+    <h2 id="try-h">Investigate</h2>
+    <ol>
+      <li>With energy at 0%, do the hydrogen and oxygen molecules collide? Do they react? What changes when you add energy?</li>
+      <li>Count the hydrogen and oxygen atoms before and after water forms. What do you notice about the totals?</li>
+      <li>Add 3 H₂ and 3 O₂, then add energy. Which reactant is left over when the reaction stops? Why?</li>
+      <li>Try nitrogen with hydrogen, and methane with oxygen. Which reaction needs the most energy to get started?</li>
+      <li>Burn methane, ethane, propane, butane and pentane. Use the reaction model to compare them. Which fuel makes the most carbon dioxide from one molecule? Why?</li>
+      <li>In Free play, add 4 H atoms and 3 O atoms, then add energy. What new substances form? Which atoms are left floating? Did the total mass change?</li>
+      <li>Add iron and oxygen, then add energy. What forms? Now add salt (NaCl) and potassium chloride (KCl) together. Does a new substance form?</li>
+      <li>Mix iron with sodium nitrate. What happens at low energy? Turn the burner up high. What new substances form? Where did the iron get its oxygen from?</li>
+      <li>Add only hydrogen peroxide and add energy. It reacts with itself! What two products form? How is this different from the other reactions you tried?</li>
+      <li>Mix baking soda with vinegar and leave the energy at 0%. Does it need heat to react? Which product is the gas that makes the bubbles you see in real life?</li>
+      <li>Mix water with carbon dioxide. Does a new substance form? What does that tell you about mixing?</li>
+    </ol>
+  </section>
+  </div>
+
+  <div id="solView" class="view" hidden>
+    <div class="grid">
+      <section class="panel shelf" aria-labelledby="sshelf-h">
+        <h2 id="sshelf-h">Substances to test</h2>
+        <div class="list" id="solShelf"></div>
+        <p class="note">Each click drops one scoop into the beaker.</p>
+      </section>
+      <section class="panel bench" aria-label="Solubility beaker">
+        <div class="controls">
+          <button class="btn wbtn" id="pour" type="button">Pour 100 mL water</button>
+          <button class="btn spark" id="stir" type="button">↻ Stir</button>
+          <button class="btn" id="solReset" type="button">Empty beaker</button>
+          <span class="opentag">Open system · no cork</span>
+        </div>
+        <canvas id="sv" role="img" aria-label="Open beaker with water, a stir stick, a magnifier and a beaker of distilled water"></canvas>
+        <div class="toggles"><label><input type="checkbox" id="tLens" checked> Show magnifier (drag it around the beaker)</label></div>
+        <div class="status" id="solStatus" aria-live="polite"></div>
+      </section>
+      <aside class="side">
+        <section class="panel" aria-labelledby="sres-h">
+          <h2 id="sres-h">Solubility results</h2>
+          <div style="overflow-x:auto"><table class="restab">
+            <thead><tr><th>Substance</th><th>Dissolved</th><th>Result</th></tr></thead>
+            <tbody id="solTable"></tbody>
+          </table></div>
+        </section>
+        <section class="panel" aria-labelledby="slook-h">
+          <h2 id="slook-h">What to look for</h2>
+          <ul class="look">
+            <li><b class="ok">Soluble:</b> the solid breaks into single particles that spread evenly through the water. The solid disappears from view and the water stays clear. This mixture is a solution.</li>
+            <li><b class="no">Insoluble:</b> the solid stays in pieces. Stirring may make the water cloudy, but when it stops, the pieces sink to the bottom or float on top.</li>
+            <li>Ionic compounds like salt split into ions when they dissolve. NaCl becomes Na<sup>+</sup> and Cl<sup>−</sup>.</li>
+            <li>Atoms and molecules are far too small to see. In the beaker you only see grains of solid. Use the magnifier to zoom in 100 million times and see the particles.</li>
+            <li>When something dissolves, it seems to disappear. The magnifier shows its particles are still there, spread out between the water molecules.</li>
+          </ul>
+        </section>
+      </aside>
+    </div>
+    <section class="panel try" aria-labelledby="stry-h">
+      <h2 id="stry-h">Investigate solubility</h2>
+      <ol>
+        <li>Add salt to the beaker before pouring any water. What happens? What does a substance need in order to dissolve?</li>
+        <li>Pour water and add 5 scoops of salt. Watch for 20 seconds without stirring, then stir. What does stirring change?</li>
+        <li>After salt dissolves, you can’t see it. Drag the magnifier into the water. Is the salt gone, or just spread out? What happened to the Na and Cl?</li>
+        <li>Test sand, iron and charcoal. Where do the grains go while you stir? Where do they end up afterward? Use the magnifier to compare a grain of sand with salt water.</li>
+        <li>Add pentane. Why does it end up on top of the water instead of mixing in?</li>
+      </ol>
+    </section>
+  </div>
+</div>
+
+<script>
+(()=>{
+const ELEM={
+  H:{r:7,  c:'#f3f5f8', e:'#8a95a3', t:'#3a4552'},
+  C:{r:10.5,c:'#3a3f46', e:'#1c1f23', t:'#ffffff'},
+  N:{r:10, c:'#3e63dd', e:'#2a46a8', t:'#ffffff'},
+  O:{r:10, c:'#e5484d', e:'#b4282d', t:'#ffffff'},
+  Cl:{r:12,c:'#46a758', e:'#2e7a3d', t:'#ffffff'},
+  Na:{r:12,c:'#9b5de5', e:'#6a35b0', t:'#ffffff'},
+  K:{r:13.5,c:'#c2409e', e:'#8e2a72', t:'#ffffff'},
+  Ca:{r:12.5,c:'#d8c08a', e:'#9c8550', t:'#3a3220'},
+  Fe:{r:11.5,c:'#b5562a', e:'#7d3818', t:'#ffffff'},
+  I:{r:13.5,c:'#6a4c93', e:'#45306a', t:'#ffffff'},
+  Si:{r:11.5,c:'#8fa3b8', e:'#5d7086', t:'#ffffff'}
+};
+function alkane(n){const xs=[],a=[];for(let i=0;i<n;i++)xs.push((i-(n-1)/2)*14);
+  xs.forEach(x=>a.push(['C',x,0]));xs.forEach(x=>a.push(['H',x,-13],['H',x,13]));a.push(['H',xs[0]-13,0],['H',xs[n-1]+13,0]);return a}
+function sugarAtoms(){const a=[];for(let k=0;k<6;k++){const t=Math.PI/6+k*Math.PI/3;a.push([k?'C':'O',-25+15*Math.cos(t),15*Math.sin(t)])}
+  for(let k=0;k<5;k++){const t=-Math.PI/2+k*2*Math.PI/5;a.push([k?'C':'O',26+13*Math.cos(t),13*Math.sin(t)])}a.push(['O',0,-4]);return a}
+const SPECIES={
+  Sugar:{name:'Sugar (sucrose)',f:'C₁₂H₂₂O₁₁',atoms:sugarAtoms()},
+  SiO2:{name:'Sand (silicon dioxide)',f:'SiO₂',atoms:[['O',-19,0],['Si',0,0],['O',19,0]]},
+  Na:{name:'Sodium atom',f:'Na',atoms:[['Na',0,0]]},
+  K:{name:'Potassium atom',f:'K',atoms:[['K',0,0]]},
+  Ca:{name:'Calcium atom',f:'Ca',atoms:[['Ca',0,0]]},
+  Fe:{name:'Iron',f:'Fe',atoms:[['Fe',0,0]]},
+  NaCl:{name:'Sodium chloride (salt)',f:'NaCl',atoms:[['Na',-11,0],['Cl',12,0]]},
+  NaNO3:{name:'Sodium nitrate',f:'NaNO₃',atoms:[['N',10,0],['O',10,-17],['O',25,9],['O',-5,9],['Na',-22,14]]},
+  UNK:{name:'Unknown X',f:'X',atoms:[['N',10,0],['O',10,-17],['O',25,9],['O',-5,9],['Na',-22,14]]},
+  NaHCO3:{name:'Baking soda (sodium bicarbonate)',f:'NaHCO₃',atoms:[['C',0,0],['O',0,-17],['H',12,-24],['O',15,9],['O',-15,9],['Na',-32,17]]},
+  HC2H3O2:{name:'Vinegar (acetic acid)',f:'HC₂H₃O₂',atoms:[['C',-10,0],['H',-24,-5],['H',-19,12],['H',-12,-14],['C',8,0],['O',16,-14],['O',18,12],['H',30,14]]},
+  NaC2H3O2:{name:'Sodium acetate',f:'NaC₂H₃O₂',atoms:[['C',-10,0],['H',-24,-5],['H',-19,12],['H',-12,-14],['C',8,0],['O',16,-14],['O',18,12],['Na',34,18]]},
+  H2O2:{name:'Hydrogen peroxide',f:'H₂O₂',atoms:[['O',-8,0],['O',8,0],['H',-17,-10],['H',17,10]]},
+  KI:{name:'Potassium iodide (catalyst)',f:'KI',atoms:[['K',-12,0],['I',13,0]]},
+  SOAP:{name:'Dish soap (simplified)',f:'Soap',atoms:[['C',-33,0],['C',-21,0],['C',-9,0],['C',3,0],['O',17,0],['Na',31,0]]},
+  NO3:{name:'Nitrate ion',f:'NO₃',atoms:[['N',0,0],['O',0,-17],['O',15,9],['O',-15,9]]},
+  NaNO2:{name:'Sodium nitrite',f:'NaNO₂',atoms:[['N',8,4],['O',-2,-9],['O',23,6],['Na',-18,-14]]},
+  KCl:{name:'Potassium chloride',f:'KCl',atoms:[['K',-12,0],['Cl',13,0]]},
+  CaCl2:{name:'Calcium chloride',f:'CaCl₂',atoms:[['Cl',-23,0],['Ca',0,0],['Cl',23,0]]},
+  Fe2O3:{name:'Iron oxide (rust)',f:'Fe₂O₃',atoms:[['Fe',-13,6],['Fe',13,6],['O',0,-7],['O',-27,-3],['O',27,-3]]},
+  H:{name:'Hydrogen atom',f:'H',atoms:[['H',0,0]]},
+  O:{name:'Oxygen atom',f:'O',atoms:[['O',0,0]]},
+  N:{name:'Nitrogen atom',f:'N',atoms:[['N',0,0]]},
+  Cl:{name:'Chlorine atom',f:'Cl',atoms:[['Cl',0,0]]},
+  H2:{name:'Hydrogen',f:'H₂',atoms:[['H',-5.5,0],['H',5.5,0]]},
+  O2:{name:'Oxygen',f:'O₂',atoms:[['O',-8,0],['O',8,0]]},
+  N2:{name:'Nitrogen',f:'N₂',atoms:[['N',-8,0],['N',8,0]]},
+  Cl2:{name:'Chlorine',f:'Cl₂',atoms:[['Cl',-10,0],['Cl',10,0]]},
+  C:{name:'Carbon atom',f:'C',atoms:[['C',0,0]]},
+  CH4:{name:'Methane',f:'CH₄',atoms:alkane(1)},
+  C2H6:{name:'Ethane',f:'C₂H₆',atoms:alkane(2)},
+  C3H8:{name:'Propane',f:'C₃H₈',atoms:alkane(3)},
+  C4H10:{name:'Butane',f:'C₄H₁₀',atoms:alkane(4)},
+  C5H12:{name:'Pentane',f:'C₅H₁₂',atoms:alkane(5)},
+  H2O:{name:'Water',f:'H₂O',atoms:[['O',0,-2],['H',-11,7],['H',11,7]]},
+  CO2:{name:'Carbon dioxide',f:'CO₂',atoms:[['O',-18,0],['C',0,0],['O',18,0]]},
+  NH3:{name:'Ammonia',f:'NH₃',atoms:[['N',0,-1],['H',-12,7],['H',12,7],['H',0,-14]]},
+  HCl:{name:'Hydrogen chloride',f:'HCl',atoms:[['H',-12,0],['Cl',4,0]]}
+};
+const UNK_ICON='<svg class="unkicon" viewBox="-20 -15 40 30" aria-hidden="true"><circle r="13" style="fill:var(--flame-soft);stroke:var(--flame)" stroke-width="2"/><text y="5.5" text-anchor="middle" font-size="16" font-weight="800" style="fill:var(--flame);font-family:var(--f-display)">?</text></svg>';
+const ORDER=['H2','O2','N2','Cl2','C','CH4','C2H6','C3H8','C4H10','C5H12','H2O','H2O2','CO2','NH3','HCl','NaCl','NaNO3','KCl','CaCl2','Fe','Fe2O3','NaHCO3','HC2H3O2'];
+const ATOMS=['H','C','N','O','Cl','Na','K','Ca','Fe'];
+const MASS={H:1,C:12,N:14,O:16,Cl:35.5,Na:23,K:39,Ca:40,Fe:55.8,I:126.9,S:32.1};
+const REACTIONS=[
+  {id:'f_ch4',r:{C:1,H:4},p:{CH4:1},ea:25,g:'free',name:'C + 4 H'},
+  {id:'f_nh3',r:{N:1,H:3},p:{NH3:1},ea:25,g:'free',name:'N + 3 H'},
+  {id:'f_h2o',r:{H:2,O:1},p:{H2O:1},ea:20,g:'free',name:'2 H + O'},
+  {id:'f_co2',r:{C:1,O:2},p:{CO2:1},ea:20,g:'free',name:'C + 2 O'},
+  {id:'f_hcl',r:{H:1,Cl:1},p:{HCl:1},ea:15,g:'free',name:'H + Cl'},
+  {id:'f_nacl',r:{Na:1,Cl:1},p:{NaCl:1},ea:10,g:'free',name:'Na + Cl'},
+  {id:'f_kcl', r:{K:1,Cl:1}, p:{KCl:1}, ea:10,g:'free',name:'K + Cl'},
+  {id:'f_cacl2',r:{Ca:1,Cl:2},p:{CaCl2:1},ea:15,g:'free',name:'Ca + 2 Cl'},
+  {id:'f_fe2o3',r:{Fe:2,O:3},p:{Fe2O3:1},ea:30,g:'free',name:'2 Fe + 3 O'},
+  {id:'f_h2', r:{H:2},p:{H2:1},ea:15,g:'free',name:'H + H'},
+  {id:'f_o2', r:{O:2},p:{O2:1},ea:15,g:'free',name:'O + O'},
+  {id:'f_n2', r:{N:2},p:{N2:1},ea:20,g:'free',name:'N + N'},
+  {id:'f_cl2',r:{Cl:2},p:{Cl2:1},ea:15,g:'free',name:'Cl + Cl'},
+  {id:'water',  r:{H2:2,O2:1},  p:{H2O:2},       ea:40, name:'Hydrogen + oxygen'},
+  {id:'hcl',    r:{H2:1,Cl2:1}, p:{HCl:2},       ea:25, name:'Hydrogen + chlorine'},
+  {id:'co2',    r:{C:1,O2:1},   p:{CO2:1},       ea:50, name:'Carbon + oxygen'},
+  {id:'methane',r:{CH4:1,O2:2}, p:{CO2:1,H2O:2}, ea:58, name:'Methane + oxygen'},
+  {id:'ethane', r:{C2H6:2,O2:7}, p:{CO2:4,H2O:6}, ea:55, name:'Ethane + oxygen'},
+  {id:'propane',r:{C3H8:1,O2:5}, p:{CO2:3,H2O:4}, ea:53, name:'Propane + oxygen'},
+  {id:'butane', r:{C4H10:2,O2:13},p:{CO2:8,H2O:10},ea:52, name:'Butane + oxygen'},
+  {id:'pentane',r:{C5H12:1,O2:8}, p:{CO2:5,H2O:6}, ea:50, name:'Pentane + oxygen'},
+  {id:'rust',   r:{Fe:4,O2:3},  p:{Fe2O3:2},     ea:35, name:'Iron + oxygen (rust)'},
+  {id:'nitrate',r:{Fe:2,NaNO3:3}, p:{Fe2O3:1,NaNO2:3}, ea:70, name:'Iron + sodium nitrate'},
+  {id:'unk',r:{Fe:2,UNK:3}, p:{Fe2O3:1,NaNO2:3}, ea:70, name:'Iron + Unknown X',caseOnly:true},
+  {id:'fizz',r:{NaHCO3:1,HC2H3O2:1}, p:{NaC2H3O2:1,H2O:1,CO2:1}, ea:0, name:'Baking soda + vinegar'},
+  {id:'peroxide',r:{H2O2:2}, p:{H2O:2,O2:1}, ea:45, name:'Hydrogen peroxide breaks down'},
+  {id:'ammonia',r:{N2:1,H2:3},  p:{NH3:2},       ea:78, name:'Nitrogen + hydrogen'}
+];
+const ELORDER=['H','C','N','O','Na','Cl','K','Ca','Fe','I'];
+for(const k in SPECIES){const s=SPECIES[k];s.rad=Math.max(...s.atoms.map(a=>Math.hypot(a[1],a[2])+ELEM[a[0]].r));s.mass=s.atoms.length;}
+
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const $=id=>document.getElementById(id);
+let W=600,H=420,HC=360,HH=58,S=1,dpr=1,TOP=56,GX=22,L=0,R=600,T=0,B=360;
+let rt=0,corkLift=1,corkOpenUntil=0;
+const SPECK=Array.from({length:70},()=>[Math.random(),Math.random(),0.6+Math.random()*1.4]);
+let mols=[],events=[],running=true,uid=0,sparkUntil=0,now=0,sparkLevel=0;
+let log={},mode='mol',massAdded=0,caseOn=false,chOn=false,catalyst=false,foam=0,foamShown=0,popped=false,popAt=-9,o2Made=0,chFlags={}; let hint={blocked:0,missing:0,lastRx:0,blockedRx:null};
+const energyEl=$('energy');
+
+function resize(){
+  const w=cv.clientWidth||cv.parentElement.clientWidth;if(w<60)return;
+  W=w; S=w<520?0.82:1; HC=Math.round(Math.min(440,Math.max(300,w*0.62))); HH=150; GX=w<520?14:24; H=TOP+HC+HH;
+  L=GX+5;R=W-GX-5;T=TOP+16;B=TOP+HC-5;
+  dpr=Math.min(2,window.devicePixelRatio||1);
+  cv.width=W*dpr; cv.height=H*dpr; cv.style.height=H+'px';
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  for(const m of mols){clampIn(m)}
+}
+function clampIn(m){const r=SPECIES[m.sp].rad*S;m.x=Math.min(R-r,Math.max(L+r,m.x));m.y=Math.min(B-r,Math.max(T+r,m.y))}
+
+function energy(){return Math.max(+energyEl.value, sparkLevel)}
+function targetSpeed(){return (22+energy()*1.65)*S}
+
+function addMol(sp,role='reactant',x,y,ang){
+  if(mols.length>=160){setStatus('The chamber is full. Empty it or let some reactions happen.');return}
+  const s=SPECIES[sp],r=s.rad*S;
+  massAdded+=s.atoms.reduce((t,a)=>t+MASS[a[0]],0);
+  const a=ang??(Math.PI/2+(Math.random()-.5)*1.8), v=targetSpeed();
+  if(x==null)corkOpenUntil=rt+0.9;
+  mols.push({id:++uid,sp,role,x:x??(L+r+Math.random()*Math.max(1,R-L-2*r)),y:y??(T+r+Math.random()*Math.min(70*S,Math.max(1,B-T-2*r))),
+    vx:Math.cos(a)*v,vy:Math.sin(a)*v,a:Math.random()*6.28,va:(Math.random()-.5)*1.6,born:now});
+}
+
+/* ---------- shelf ---------- */
+function molSVG(sp,size=40,h=30){
+  const s=SPECIES[sp],sc=Math.min(1,(h/2-1)/s.rad,(size/2-1)/s.rad);
+  let out=`<svg viewBox="${-size/2} ${-h/2} ${size} ${h}" aria-hidden="true">`;
+  for(const [el,x,y] of s.atoms){const E=ELEM[el];out+=`<circle cx="${x*sc}" cy="${y*sc}" r="${E.r*sc}" fill="${E.c}" stroke="${E.e}" stroke-width="1"/>`}
+  return out+'</svg>';
+}
+const shelf=$('shelf');
+function renderShelf(){shelf.innerHTML='';
+for(const sp of (mode==='free'?ATOMS:[...(caseOn?['UNK']:[]),...(chOn?['KI','SOAP']:[]),...ORDER])){
+  const s=SPECIES[sp],d=document.createElement('div');d.className='sp';
+  d.innerHTML=`${sp==='UNK'?UNK_ICON:molSVG(sp)}<div class="nm"><b>${s.f}</b><small>${s.name}</small><div class="btns">
+  <button type="button" data-sp="${sp}" data-n="1" aria-label="Add 1 ${s.name} molecule">+1</button>
+  <button type="button" data-sp="${sp}" data-n="5" aria-label="Add 5 ${s.name} molecules">+5</button>
+  <button type="button" data-sp="${sp}" data-n="10" aria-label="Add 10 ${s.name} molecules">+10</button></div></div>`;
+  shelf.appendChild(d);
+}
+$('shelfNote').textContent=mode==='free'
+ ?'Add single atoms. With energy, atoms that can bond form new substances. Atoms that cannot bond keep floating.'
+ :chOn?'Elephant toothpaste: add soap first, then lots of H₂O₂, then the KI catalyst.'
+ :'Not every mix reacts. Some substances need more energy than others.';
+$('shelf-h').textContent=mode==='free'?'Elements (single atoms)':'Substances';
+}
+renderShelf();
+document.querySelector('.modes').addEventListener('click',e=>{const b=e.target.closest('.mode');if(!b)return;
+  const tooth=b.dataset.mode==='tooth';mode=tooth?'mol':b.dataset.mode;
+  document.querySelectorAll('.mode').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  if(tooth!==chOn)setChallenge(tooth);else renderShelf();
+  if(tooth){modelSel='peroxide';renderModel();return}
+  const first=REACTIONS.find(x=>(x.g==='free')===(mode==='free'));if(first){modelSel=first.id;renderModel()}});
+shelf.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;for(let i=0;i<+b.dataset.n;i++)addMol(b.dataset.sp);refreshUI(true)});
+
+/* ---------- controls ---------- */
+$('play').onclick=()=>{running=!running;$('play').textContent=running?'❚❚ Pause':'▶ Play';$('play').setAttribute('aria-pressed',String(!running))};
+$('spark').onclick=()=>{sparkUntil=now+1.8};
+$('reset').onclick=()=>{mols=[];events=[];log={};massAdded=0;foam=0;foamShown=0;popped=false;o2Made=0;hint={blocked:0,missing:0,lastRx:0,blockedRx:null};refreshUI(true)};
+energyEl.oninput=()=>{$('eout').textContent=energyEl.value+'%'};
+
+/* ---------- reactions ---------- */
+function tryReact(A,B){
+  const e=energy();
+  if(A.sp==='KI'||B.sp==='KI'){const P=A.sp==='H2O2'?A:B.sp==='H2O2'?B:null;
+    if(P){let best=null,bd=Infinity;for(const m of mols){if(m.sp!=='H2O2'||m===P)continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<bd){bd=d;best=m}}
+      if(best){startEvent(REACTIONS.find(r=>r.id==='peroxide'),[P,best],(P.x+best.x)/2,(P.y+best.y)/2);return true}}
+    return false}
+  for(const rx of REACTIONS){
+    if(!rx.r[A.sp]||!rx.r[B.sp])continue;
+    if(A.sp===B.sp&&rx.r[A.sp]<2)continue;
+    const ea=(rx.id==='peroxide'&&catalyst)?0:rx.ea;
+    if(e<ea){hint.blocked=now;hint.blockedRx=rx;continue}
+    const p=(rx.id==='peroxide'&&catalyst)?1:0.35+0.65*(e-ea)/(100-ea);
+    if(Math.random()>p)continue;
+    const need={...rx.r};need[A.sp]--;need[B.sp]--;
+    const picks=[A,B],cx=(A.x+B.x)/2,cy=(A.y+B.y)/2;
+    let ok=true;
+    for(const sp in need){
+      for(let k=0;k<need[sp];k++){
+        let best=null,bd=Object.values(rx.r).reduce((a,b)=>a+b,0)>4?Infinity:230*S;
+        for(const m of mols){if(m.sp!==sp||picks.includes(m))continue;const d=Math.hypot(m.x-cx,m.y-cy);if(d<bd){bd=d;best=m}}
+        if(!best){ok=false;break}
+        picks.push(best);
+      }
+      if(!ok)break;
+    }
+    if(!ok){hint.missing=now;hint.missingRx=rx;continue}
+    startEvent(rx,picks,cx,cy);
+    return true;
+  }
+  return false;
+}
+function worldAtoms(m){
+  const s=SPECIES[m.sp],c=Math.cos(m.a),sn=Math.sin(m.a);
+  return s.atoms.map(([el,x,y])=>({el,x:m.x+(x*c-y*sn)*S,y:m.y+(x*sn+y*c)*S}));
+}
+function startEvent(rx,picks,cx,cy){
+  const pad=40*S;cx=Math.min(R-pad,Math.max(L+pad,cx));cy=Math.min(B-pad,Math.max(T+pad,cy));
+  mols=mols.filter(m=>!picks.includes(m));
+  const pool={};const atoms=[];
+  for(const m of picks)for(const a of worldAtoms(m)){
+    const at={el:a.el,x0:a.x,y0:a.y};const ang=Math.random()*6.28,d=(16+Math.random()*26)*S;
+    at.x1=cx+Math.cos(ang)*d;at.y1=cy+Math.sin(ang)*d;atoms.push(at);(pool[a.el]=pool[a.el]||[]).push(at);
+  }
+  const prods=[];for(const sp in rx.p)for(let i=0;i<rx.p[sp];i++)prods.push(sp);
+  const k=prods.length,base=Math.random()*6.28,out=[];
+  prods.forEach((sp,i)=>{
+    let ang,d;if(k<=6){ang=base+i*2*Math.PI/k;d=k>1?(20+6*k)*S:0}else{ang=base+i*2.39996;d=30*S*Math.sqrt(i+0.6)}
+    const pr=SPECIES[sp].rad*S+4;
+    const px=Math.min(R-pr,Math.max(L+pr,cx+Math.cos(ang)*d)),py=Math.min(B-pr,Math.max(T+pr,cy+Math.sin(ang)*d)),rot=Math.random()*6.28,c=Math.cos(rot),sn=Math.sin(rot);
+    for(const [el,x,y] of SPECIES[sp].atoms){const at=pool[el].shift();at.x2=px+(x*c-y*sn)*S;at.y2=py+(x*sn+y*c)*S}
+    out.push({sp,x:px,y:py,a:rot,dir:ang});
+  });
+  events.push({rx,atoms,cx,cy,t:0,out});
+  log[rx.id]=(log[rx.id]||0)+1;hint.lastRx=now;if(modelSel!==rx.id){modelSel=rx.id;renderModel()}
+}
+function finishEvent(ev){
+  if(ev.rx.id==='peroxide'){o2Made++;if(energy()===0&&catalyst)chFlags.cold=true;if(mols.some(m=>m.sp==='SOAP'))foam++}
+  for(const o of ev.out){
+    const v=targetSpeed()*1.2,dir=o.dir+(Math.random()-.5)*.6;
+    mols.push({id:++uid,sp:o.sp,role:'product',x:o.x,y:o.y,vx:Math.cos(dir)*v,vy:Math.sin(dir)*v,a:o.a,va:(Math.random()-.5)*1.6,born:now});
+    clampIn(mols[mols.length-1]);
+  }
+}
+const T1=0.45,T2=0.7,T3=1.25;
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+
+/* ---------- physics ---------- */
+function step(dt){
+  catalyst=mols.some(m=>m.sp==='KI');
+  sparkLevel=now<sparkUntil?100*Math.min(1,(sparkUntil-now)/0.6):0;
+  const tv=targetSpeed();
+  for(const m of mols){
+    m.x+=m.vx*dt;m.y+=m.vy*dt;m.a+=m.va*dt*(0.4+energy()/60);
+    const r=SPECIES[m.sp].rad*S;
+    if(m.x<L+r){m.x=L+r;m.vx=Math.abs(m.vx)}if(m.x>R-r){m.x=R-r;m.vx=-Math.abs(m.vx)}
+    if(m.y<T+r){m.y=T+r;m.vy=Math.abs(m.vy)}if(m.y>B-r){m.y=B-r;m.vy=-Math.abs(m.vy);if(energy()>0)m.vy-=energy()*0.15*S}
+    const sp=Math.hypot(m.vx,m.vy)||1,f=1+(tv/sp-1)*Math.min(1,dt*2.5);m.vx*=f;m.vy*=f;
+  }
+  const gone=new Set();
+  for(let i=0;i<mols.length;i++){const A=mols[i];if(gone.has(A))continue;
+    for(let j=i+1;j<mols.length;j++){const B=mols[j];if(gone.has(B))continue;
+      const dx=B.x-A.x,dy=B.y-A.y,d=Math.hypot(dx,dy),rr=(SPECIES[A.sp].rad+SPECIES[B.sp].rad)*S*0.92;
+      if(d>=rr||d===0)continue;
+      const nx=dx/d,ny=dy/d,rel=(A.vx-B.vx)*nx+(A.vy-B.vy)*ny;
+      if(rel>0){
+        if(tryReact(A,B)){for(const m of [A,B])gone.add(m);break}
+        const ma=SPECIES[A.sp].mass,mb=SPECIES[B.sp].mass,imp=2*rel/(ma+mb);
+        A.vx-=imp*mb*nx;A.vy-=imp*mb*ny;B.vx+=imp*ma*nx;B.vy+=imp*ma*ny;
+      }
+      const ov=(rr-d)/2;A.x-=nx*ov;A.y-=ny*ov;B.x+=nx*ov;B.y+=ny*ov;
+    }
+  }
+  for(const ev of events){ev.t+=dt;if(ev.t>=T3)finishEvent(ev)}
+  events=events.filter(ev=>ev.t<T3);
+}
+
+/* ---------- drawing ---------- */
+let tok={};
+function readTokens(){const cs=getComputedStyle(document.documentElement);for(const k of ['chamber','line','ink','muted','react','prod','flame','panel'])tok[k]=cs.getPropertyValue('--'+k).trim()}
+function drawAtom(el,x,y,s=1){
+  const E=ELEM[el],r=E.r*S*s;
+  const g=ctx.createRadialGradient(x-r*.35,y-r*.4,r*.15,x,y,r);
+  g.addColorStop(0,'#ffffff');g.addColorStop(.28,E.c);g.addColorStop(1,E.e);
+  ctx.beginPath();ctx.arc(x,y,r,0,6.2832);ctx.fillStyle=g;ctx.fill();
+  ctx.lineWidth=1;ctx.strokeStyle='rgba(0,0,0,.28)';ctx.stroke();
+  if(r>=8.5){ctx.fillStyle=E.t;ctx.font=`700 ${Math.round(r*.95)}px ${'JetBrains Mono, monospace'}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(el,x,y+.5)}
+}
+function drawMol(m,labels,rings){
+  const s=SPECIES[m.sp],pop=Math.min(1,(now-m.born)/0.25),sc=0.6+0.4*pop;
+  if(rings){
+    ctx.beginPath();ctx.arc(m.x,m.y,(s.rad+4)*S*sc,0,6.2832);
+    ctx.strokeStyle=m.role==='product'?tok.prod:tok.react;ctx.lineWidth=2.4;ctx.globalAlpha=.85;
+    if(m.role==='reactant')ctx.setLineDash([5,4]);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+  }
+  const c=Math.cos(m.a),sn=Math.sin(m.a);
+  for(const [el,x,y] of s.atoms)drawAtom(el,m.x+(x*c-y*sn)*S*sc,m.y+(x*sn+y*c)*S*sc,sc);
+  if(labels){
+    ctx.font=`700 ${Math.round(12*S)}px JetBrains Mono, monospace`;ctx.textAlign='center';ctx.textBaseline='top';
+    ctx.fillStyle=rings?(m.role==='product'?tok.prod:tok.react):tok.ink;
+    ctx.fillText(s.f,m.x,m.y+(s.rad+6)*S);
+  }
+}
+function drawEvent(ev){
+  const t=ev.t;
+  // energy flash
+  if(t>T1*0.6&&t<T3){
+    const k=Math.min(1,(t-T1*0.6)/0.25)*(1-Math.max(0,(t-T2)/(T3-T2)));
+    const R=(30+60*Math.min(1,(t-T1*0.6)/0.5))*S;
+    const g=ctx.createRadialGradient(ev.cx,ev.cy,0,ev.cx,ev.cy,R);
+    g.addColorStop(0,`rgba(255,230,120,${.75*k})`);g.addColorStop(.5,`rgba(255,150,40,${.35*k})`);g.addColorStop(1,'rgba(255,120,20,0)');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(ev.cx,ev.cy,R,0,6.2832);ctx.fill();
+    ctx.strokeStyle=`rgba(255,140,30,${.6*k})`;ctx.lineWidth=2;ctx.beginPath();ctx.arc(ev.cx,ev.cy,R*1.05,0,6.2832);ctx.stroke();
+  }
+  for(const a of ev.atoms){
+    let x,y;
+    if(t<T1){const k=ease(t/T1);x=a.x0+(a.x1-a.x0)*k;y=a.y0+(a.y1-a.y0)*k}
+    else if(t<T2){const j=Math.sin(t*60+a.x1)*1.5*S;x=a.x1+j;y=a.y1-j}
+    else{const k=ease((t-T2)/(T3-T2));x=a.x1+(a.x2-a.x1)*k;y=a.y1+(a.y2-a.y1)*k}
+    drawAtom(a.el,x,y);
+  }
+  if(t>0.15&&t<T3-0.1){
+    ctx.font=`700 ${Math.round(11*S)}px Lexend, sans-serif`;ctx.textAlign='center';ctx.textBaseline='bottom';
+    ctx.fillStyle=tok.flame;ctx.fillText(t<T2?'bonds breaking':'new bonds forming',ev.cx,ev.cy-56*S);
+  }
+}
+function roundRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function drawChamber(){
+  const e=energy()/100;
+  ctx.clearRect(0,0,W,H);
+  const x0=GX,x1=W-GX,y0=TOP,y1=TOP+HC,cr=22*S;
+  const beaker=()=>{ctx.beginPath();ctx.moveTo(x0-9,y0-4);ctx.quadraticCurveTo(x0-2,y0-1,x0,y0+8);ctx.lineTo(x0,y1-cr);ctx.quadraticCurveTo(x0,y1,x0+cr,y1);
+    ctx.lineTo(x1-cr,y1);ctx.quadraticCurveTo(x1,y1,x1,y1-cr);ctx.lineTo(x1,y0+8);ctx.quadraticCurveTo(x1+1,y0,x1+5,y0-1)};
+  beaker();ctx.lineTo(x0-9,y0-4);ctx.closePath();ctx.fillStyle=tok.chamber;ctx.fill();
+  ctx.save();beaker();ctx.closePath();ctx.clip();
+  if(e>0){const g=ctx.createLinearGradient(0,y1,0,y0);g.addColorStop(0,`rgba(255,120,30,${.24*e})`);g.addColorStop(.6,`rgba(255,150,60,${.07*e})`);g.addColorStop(1,'rgba(255,150,60,0)');ctx.fillStyle=g;ctx.fillRect(x0,y0,x1-x0,HC)}
+  if(e>0){
+    ctx.lineWidth=2;ctx.strokeStyle=`rgba(240,125,26,${.18+.35*e})`;
+    const n=Math.max(4,Math.round((x1-x0)/90));
+    for(let i=0;i<n;i++){
+      const bx=x0+(i+.5)*(x1-x0)/n,ph=(now*2.2+i*.7)%1,len=(30+60*e)*S,yb=y1-4-ph*(40*S);
+      ctx.globalAlpha=1-ph;ctx.beginPath();
+      for(let s=0;s<=len;s+=3){const yy=yb-s,xx=bx+Math.sin((s/12)+now*5+i)*4*S;s?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy)}
+      ctx.stroke();ctx.globalAlpha=1;
+    }
+  }
+  // graduation marks (500 mL beaker)
+  const gTop=y0+34,gBot=y1-12;ctx.strokeStyle=tok.muted;ctx.fillStyle=tok.muted;ctx.globalAlpha=.75;ctx.lineWidth=1.5;
+  ctx.font=`500 ${Math.round(10*S)}px Lexend, sans-serif`;ctx.textAlign='right';ctx.textBaseline='middle';
+  for(let k=1;k<=10;k++){const yy=gBot-(gBot-gTop)*k/10,maj=k%2===0;ctx.beginPath();ctx.moveTo(x1-6,yy);ctx.lineTo(x1-(maj?24:15),yy);ctx.stroke();
+    if(maj&&k<10)ctx.fillText(`${k*50}`,x1-28,yy)}
+  ctx.textAlign='left';ctx.fillText('mL',x1-26,gTop-14);ctx.globalAlpha=1;
+  // glass highlight
+  const hl=ctx.createLinearGradient(x0,0,x0+26,0);hl.addColorStop(0,'rgba(255,255,255,.35)');hl.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.fillStyle=hl;ctx.fillRect(x0+4,y0+20,22,HC-50);
+  ctx.restore();
+  beaker();ctx.strokeStyle=tok.muted;ctx.lineWidth=3;ctx.lineJoin='round';ctx.stroke();
+  // cork stopper
+  {const lift=corkLift,cw0=(x1-x0)+12,cw1=(x1-x0)-8,ch=30,cx=(x0+x1)/2,cy=y0-16-lift*38;
+   ctx.save();ctx.translate(cx+lift*(popped?60:16),cy);ctx.rotate(-lift*(popped?0.5:0.05));
+   ctx.beginPath();ctx.moveTo(-cw0/2+4,0);ctx.lineTo(cw0/2-4,0);ctx.quadraticCurveTo(cw0/2,0,cw0/2-1,4);ctx.lineTo(cw1/2,ch);ctx.lineTo(-cw1/2,ch);ctx.lineTo(-cw0/2+1,4);ctx.quadraticCurveTo(-cw0/2,0,-cw0/2+4,0);ctx.closePath();
+   const cg=ctx.createLinearGradient(0,0,0,ch);cg.addColorStop(0,'#d9a86c');cg.addColorStop(1,'#b07a45');ctx.fillStyle=cg;ctx.fill();
+   ctx.save();ctx.clip();ctx.fillStyle='rgba(110,64,28,.45)';for(const [u,v,r] of SPECK){ctx.beginPath();ctx.arc((u-.5)*cw0,v*ch,r,0,6.28);ctx.fill()}ctx.restore();
+   ctx.strokeStyle='#7a4a22';ctx.lineWidth=1.5;ctx.stroke();
+   if(lift<0.08&&mols.length){ctx.fillStyle='#4a2a10';ctx.font=`700 ${Math.round(11*S)}px Lexend, sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+     ctx.fillText('SEALED  ·  nothing gets in or out',0,ch/2+1)}
+   ctx.restore();}
+  // ---- tripod, gauze and Bunsen burner ----
+  const floor=H-6,gy=y1+3,gh=6,cxB=W/2,e2=e;
+  // tripod legs
+  ctx.strokeStyle=tok.muted;ctx.lineWidth=4;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(x0+22,gy+gh);ctx.lineTo(x0+4,floor);ctx.moveTo(x1-22,gy+gh);ctx.lineTo(x1-4,floor);ctx.stroke();
+  // wire gauze with ceramic centre
+  ctx.fillStyle='#7d868f';roundRect(x0-12,gy,(x1-x0)+24,gh,2);ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1;ctx.beginPath();
+  for(let gx=x0-10;gx<x1+12;gx+=6){ctx.moveTo(gx,gy);ctx.lineTo(gx+4,gy+gh)}ctx.stroke();
+  const cw=(x1-x0)*0.36;ctx.fillStyle=`rgb(${214+40*e2},${208-60*e2},${196-120*e2})`;roundRect(cxB-cw/2,gy,cw,gh,2);ctx.fill();
+  // burner geometry
+  const baseW=80*S,baseH=12,barW=18*S,barTop=floor-baseH-40,barBot=floor-baseH;
+  const maxH=barTop-(gy+gh)-3;
+  // flame
+  if(e2>0.005){
+    const fl=0.9+0.1*Math.sin(now*23)+0.05*Math.sin(now*37),fh=Math.max(6,maxH*(0.18+0.82*e2)*fl),fw=(6+13*e2)*S,wob=Math.sin(now*11)*2*(1-e2*.5);
+    const glow=ctx.createRadialGradient(cxB,barTop-fh*.5,2,cxB,barTop-fh*.5,fh*.9+20);
+    glow.addColorStop(0,`rgba(255,170,60,${.30*e2+.08})`);glow.addColorStop(1,'rgba(255,170,60,0)');ctx.fillStyle=glow;
+    ctx.beginPath();ctx.arc(cxB,barTop-fh*.5,fh*.9+20,0,6.28);ctx.fill();
+    // outer flame
+    const og=ctx.createLinearGradient(0,barTop,0,barTop-fh);
+    og.addColorStop(0,'rgba(80,120,255,.85)');og.addColorStop(.25,`rgba(255,${150+40*(1-e2)},40,.9)`);og.addColorStop(1,'rgba(255,235,140,.85)');
+    ctx.fillStyle=og;ctx.beginPath();ctx.moveTo(cxB-fw,barTop);
+    ctx.bezierCurveTo(cxB-fw*1.3,barTop-fh*.45,cxB-fw*.4+wob,barTop-fh*.8,cxB+wob,barTop-fh);
+    ctx.bezierCurveTo(cxB+fw*.4+wob,barTop-fh*.8,cxB+fw*1.3,barTop-fh*.45,cxB+fw,barTop);ctx.closePath();ctx.fill();
+    // inner blue cone (stronger at high energy)
+    const ih=fh*(0.25+0.25*e2),iw=fw*.55;ctx.fillStyle=`rgba(60,100,255,${.45+.5*e2})`;
+    ctx.beginPath();ctx.moveTo(cxB-iw,barTop);ctx.quadraticCurveTo(cxB-iw*.9,barTop-ih*.7,cxB,barTop-ih);ctx.quadraticCurveTo(cxB+iw*.9,barTop-ih*.7,cxB+iw,barTop);ctx.closePath();ctx.fill();
+    // flame spreading under gauze when it touches
+    if(fh>maxH*.92){ctx.fillStyle=`rgba(255,160,50,${.35*e2})`;ctx.beginPath();ctx.ellipse(cxB,gy+gh+2,fw*2.2,4,0,0,6.28);ctx.fill()}
+  }
+  // gas hose
+  ctx.strokeStyle='#d0642c';ctx.lineWidth=6;ctx.lineCap='round';ctx.beginPath();
+  ctx.moveTo(cxB+baseW*.32,floor-baseH+4);ctx.quadraticCurveTo(cxB+baseW*.32+30,floor-baseH-14,cxB+baseW*.32+52,floor-6);ctx.lineTo(x1-30,floor-2);ctx.stroke();
+  // barrel
+  const bg=ctx.createLinearGradient(cxB-barW/2,0,cxB+barW/2,0);bg.addColorStop(0,'#5d666e');bg.addColorStop(.35,'#c3cbd2');bg.addColorStop(1,'#59626a');
+  ctx.fillStyle=bg;ctx.fillRect(cxB-barW/2,barTop,barW,barBot-barTop);
+  ctx.fillStyle='#4a5259';ctx.fillRect(cxB-barW/2-1.5,barTop-2,barW+3,4);
+  // air-hole collar
+  ctx.fillStyle='#7a838b';roundRect(cxB-barW/2-3,barBot-20,barW+6,13,3);ctx.fill();
+  ctx.fillStyle='#2b3137';roundRect(cxB-4,barBot-17,8,7,2);ctx.fill();
+  // base
+  const bsg=ctx.createLinearGradient(0,barBot,0,floor);bsg.addColorStop(0,'#6d767e');bsg.addColorStop(1,'#3f464c');
+  ctx.fillStyle=bsg;ctx.beginPath();ctx.moveTo(cxB-baseW*.32,barBot);ctx.lineTo(cxB+baseW*.32,barBot);ctx.lineTo(cxB+baseW/2,floor);ctx.lineTo(cxB-baseW/2,floor);ctx.closePath();ctx.fill();
+  // gas valve knob
+  ctx.fillStyle=e2>0?tok.flame:'#4a5259';ctx.beginPath();ctx.arc(cxB-baseW*.36,floor-5,4.5,0,6.28);ctx.fill();
+  // label
+  ctx.font=`600 ${Math.round(12*S)}px Lexend, sans-serif`;ctx.textAlign='left';ctx.textBaseline='bottom';
+  ctx.fillStyle=e2>0?tok.flame:tok.muted;ctx.fillText(e2>0?`Bunsen burner: ${Math.round(e2*100)}%`:'Bunsen burner off',x0+18,floor-14);
+}
+function frame(){
+  drawChamber();
+  const labels=$('tLabels').checked,rings=$('tRings').checked;
+  for(const m of mols)drawMol(m,labels,rings);
+  for(const ev of events)drawEvent(ev);
+  drawFoam();
+}
+/* elephant toothpaste foam: its height follows the oxygen made while soap is in the chamber */
+const BUB=Array.from({length:420},()=>({u:Math.random(),v:Math.random(),r:3+Math.random()*9,ph:Math.random()*6.28}));
+const foamUnit=()=>(HC-24)/12;
+function foamBlob(x,y,r){ctx.beginPath();ctx.arc(x,y,r,0,6.2832);ctx.fill()}
+function drawFoam(){
+  if(foamShown<0.05)return;
+  const x0=GX+4,x1=W-GX-4,yB=TOP+HC-4,cap=HC-24,want=foamShown*foamUnit(),h=Math.min(cap,want),over=Math.max(0,want-cap);
+  if(over>0&&!popped){popped=true;popAt=rt;chFlags.pop=true}
+  const base='rgba(255,246,222,.94)',edge='rgba(214,182,120,.55)';
+  ctx.save();ctx.beginPath();ctx.rect(x0,yB-h-14,x1-x0,h+14);ctx.clip();
+  ctx.fillStyle=base;ctx.fillRect(x0,yB-h,x1-x0,h);
+  for(let x=x0;x<=x1;x+=16*S){foamBlob(x,yB-h+Math.sin(x*.07+rt*2)*2,10*S)}
+  for(const b of BUB){const by=yB-b.v*h,bx=x0+b.u*(x1-x0),r=b.r*S*(0.9+0.1*Math.sin(rt*2+b.ph));
+    ctx.beginPath();ctx.arc(bx,by,r,0,6.2832);ctx.fillStyle='rgba(255,255,255,.55)';ctx.fill();ctx.strokeStyle=edge;ctx.lineWidth=1;ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.arc(bx-r*.35,by-r*.35,r*.22,0,6.2832);ctx.fill()}
+  ctx.restore();
+  if(over>0){
+    // erupting column out of the mouth of the beaker, then spilling down both sides
+    const cx=W/2,colW=(x1-x0)*.42,topY=Math.max(6,TOP-over*1.4),spill=Math.min(HC*.9,over*1.2);
+    ctx.fillStyle=base;
+    ctx.fillRect(cx-colW/2,topY,colW,TOP+30-topY);
+    for(let x=cx-colW/2;x<=cx+colW/2;x+=14*S)foamBlob(x,topY+Math.sin(x*.1+rt*3)*3,16*S);
+    ctx.fillRect(x0-14,TOP-6,x1-x0+28,24);
+    for(const side of [-1,1]){const sx=side<0?GX-4:W-GX+4;
+      for(let y=TOP;y<TOP+spill;y+=12*S)foamBlob(sx+Math.sin(y*.08+rt)*3,y,(11-6*(y-TOP)/Math.max(1,HC))*S+3)}
+    for(const b of BUB.slice(0,140)){const bx=cx-colW/2+b.u*colW,by=topY+b.v*(TOP+30-topY),r=b.r*S*.8;
+      ctx.beginPath();ctx.arc(bx,by,r,0,6.2832);ctx.strokeStyle=edge;ctx.lineWidth=1;ctx.stroke()}
+  }
+  if(popped&&rt-popAt<1.6){const a=1-(rt-popAt)/1.6;ctx.globalAlpha=a;ctx.font=`800 ${Math.round(34*S)}px Bricolage Grotesque, sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillStyle=tok.flame;ctx.fillText('POP!',W/2+80*S,TOP-10);ctx.globalAlpha=1}
+  // foam level label
+  ctx.font=`700 ${Math.round(12*S)}px Lexend, sans-serif`;ctx.textAlign='left';ctx.textBaseline='bottom';ctx.fillStyle=tok.ink;
+  const pct=Math.round(want/cap*100);ctx.fillStyle=tok.panel;ctx.globalAlpha=.85;ctx.fillRect(x0+6,yB-h-26,150*S,18);ctx.globalAlpha=1;ctx.fillStyle=tok.ink;
+  ctx.fillText(`Foam: ${pct}% of the beaker`,x0+10,yB-h-10);
+}
+
+/* ---------- UI panels ---------- */
+function fmtSide(obj,cls){return Object.entries(obj).map(([sp,n],i)=>`${i?' + ':''}<span class="${cls}">${n>1?n+' ':''}${SPECIES[sp].f}</span>`).join('')}
+function counts(){
+  const r={},p={},at={};
+  for(const m of mols){const o=m.role==='product'?p:r;o[m.sp]=(o[m.sp]||0)+1;
+    for(const [el] of SPECIES[m.sp].atoms){at[el]=at[el]||{r:0,p:0,t:0};at[el][m.role==='product'?'p':'r']++;at[el].t++}}
+  for(const ev of events)for(const a of ev.atoms){at[a.el]=at[a.el]||{r:0,p:0,t:0};at[a.el].t++}
+  return {r,p,at};
+}
+let lastUI=0,lastKey='',lastLog='';
+function li(obj,emptyTxt){const ks=ORDER.filter(k=>obj[k]);return ks.length?ks.map(k=>`<li><span>${SPECIES[k].f} <small style="font-family:var(--f-body);font-weight:400;color:var(--muted)">${SPECIES[k].name}</small></span><span>${obj[k]}</span></li>`).join(''):`<li class="empty">${emptyTxt}</li>`}
+function refreshUI(force){
+  const {r,p,at}=counts();
+  const key=JSON.stringify([r,p,at,log]);
+  if(force||key!==lastKey){
+    lastKey=key;if(JSON.stringify(log)!==lastLog){lastLog=JSON.stringify(log);renderModel()}
+    $('rList').innerHTML=li(r,'None yet. Add substances from the shelf.');
+    $('pList').innerHTML=li(p,'None yet. Products appear after a reaction.');
+    const rxs=REACTIONS.filter(x=>log[x.id]);
+    $('eqs').innerHTML=rxs.length?rxs.map(x=>`<div class="eq">${fmtSide(x.r,'rx')}<span class="arrow"><span>energy</span><b>→</b></span>${fmtSide(x.p,'px')}<span class="times">happened ${log[x.id]}×</span></div>`).join('')
+      :'<p class="note" style="margin:0">No reactions yet. When one happens, its equation shows here with reactants on the left and products on the right.</p>';
+    let mR=0,mP=0,mE=0;for(const m of mols){const v=SPECIES[m.sp].atoms.reduce((t,a)=>t+MASS[a[0]],0);m.role==='product'?mP+=v:mR+=v}
+    for(const ev of events)for(const a of ev.atoms)mE+=MASS[a.el];
+    const fm=v=>(Math.round(v*10)/10)+' u',tot=mR+mP+mE;
+    $('massL').textContent=fm(massAdded);$('massR').textContent=fm(tot);$('massRx').textContent=fm(mR);$('massPx').textContent=fm(mP);$('massD').textContent=fm(Math.abs(tot-massAdded)<1e-6?0:tot-massAdded);
+    const els=ELORDER.filter(e=>at[e]);
+    $('atoms').innerHTML=els.length?els.map(e=>`<tr><td class="el"><i style="background:${ELEM[e].c}"></i>${e}</td><td>${at[e].r}</td><td>${at[e].p}</td><td><b>${at[e].t}</b></td></tr>`).join('')
+      :'<tr><td colspan="4" style="text-align:left;color:var(--muted)">The chamber is empty.</td></tr>';
+  }
+  updateStatus(r);
+}
+function setStatus(html){const s=$('status');if(s.innerHTML!==html)s.innerHTML=html}
+function updateStatus(r){
+  const e=energy();
+  if(!mols.length&&!events.length){setStatus('The chamber is empty. Add some substances from the shelf to begin.');return}
+  if(chOn&&!mols.some(m=>m.sp==='SOAP')&&o2Made>0&&now-hint.lastRx<3){setStatus('<b>No soap!</b> The oxygen gas is escaping as single molecules. Add dish soap to trap it in foam.');return}
+  if(foam>0&&now-hint.lastRx<3){setStatus('<b>Foam!</b> The soap traps the oxygen gas from the breaking-down hydrogen peroxide in millions of bubbles.');return}
+  if(events.length){setStatus('<b>Reaction!</b> The bonds in the reactant molecules break, and the atoms rearrange to form new product molecules.');return}
+  if(now-hint.lastRx<2.5){setStatus('New product molecules formed. Look at the <span style="color:var(--prod);font-weight:600">Products</span> list and the atom count.');return}
+  if(now-hint.missing<1.5&&hint.missingRx){const rx=hint.missingRx;setStatus(`Molecules are hitting with enough energy, but this reaction needs ${fmtSide(rx.r,'')} together. Some reactants may be used up or too far apart.`);return}
+  if(now-hint.blocked<1.5&&hint.blockedRx){setStatus(e===0?'The molecules are colliding but not reacting. <b>Try adding energy.</b>':`The molecules are colliding but not reacting. <b>This reaction needs more energy.</b>`);return}
+  const canAny=REACTIONS.some(rx=>Object.keys(rx.r).every(sp=>r[sp]));
+  if(!canAny){setStatus(mode==='free'?'The atoms left cannot form a new substance with what is here, so they keep floating. Their mass still counts.':'Nothing in the chamber can react with what is here. Every substance left is stable, or a reactant is missing.');return}
+  setStatus(e===0?'Molecules are moving and bumping into each other. Add energy to see if a reaction happens.':`Energy is ${Math.round(e)}%. The molecules move faster and collide harder.`);
+}
+
+/* ---------- reaction model ---------- */
+let modelSel='water';
+function molSVGFull(sp,sc){
+  const s=SPECIES[sp],r=s.rad+2,sz=2*r;
+  let o=`<svg width="${(sz*sc).toFixed(1)}" height="${(sz*sc).toFixed(1)}" viewBox="${-r} ${-r} ${sz} ${sz}" aria-hidden="true">`;
+  for(const [el,x,y] of s.atoms){const E=ELEM[el];o+=`<circle cx="${x}" cy="${y}" r="${E.r}" fill="${E.c}" stroke="${E.e}" stroke-width="1"/>`;
+    if(E.r>=9)o+=`<text x="${x}" y="${y+0.5}" font-size="${E.r*0.95}" font-family="JetBrains Mono, monospace" font-weight="700" fill="${E.t}" text-anchor="middle" dominant-baseline="middle">${el}</text>`}
+  return o+'</svg>';
+}
+function tallyOf(side){const t={};for(const sp in side)for(const [el] of SPECIES[sp].atoms)t[el]=(t[el]||0)+side[sp];return t}
+function tallyHTML(t){return ELORDER.filter(e=>t[e]).map(e=>`<span><i style="background:${ELEM[e].c};border:1px solid ${ELEM[e].e}"></i>${e}: ${t[e]}</span>`).join('')}
+/* state of each substance at room temperature, shown on the product model */
+const STATE={H2:'gas',O2:'gas',N2:'gas',Cl2:'gas',CH4:'gas',C2H6:'gas',C3H8:'gas',C4H10:'gas',C5H12:'liquid',CO2:'gas',NH3:'gas',HCl:'gas',
+  H2O:'liquid',H2O2:'liquid',HC2H3O2:'liquid',C:'solid',Fe:'solid',Fe2O3:'solid',NaCl:'solid',KCl:'solid',CaCl2:'solid',NaNO3:'solid',NaNO2:'solid',
+  NaHCO3:'solid',NaC2H3O2:'solid',KI:'solid'};
+const STATE_NOTE={NaC2H3O2:'stays dissolved in the water'};
+const STATE_ICON={
+  solid:'<svg viewBox="0 0 18 14" aria-hidden="true"><g fill="currentColor"><circle cx="4" cy="4" r="2.2"/><circle cx="9" cy="4" r="2.2"/><circle cx="14" cy="4" r="2.2"/><circle cx="4" cy="10" r="2.2"/><circle cx="9" cy="10" r="2.2"/><circle cx="14" cy="10" r="2.2"/></g></svg>',
+  liquid:'<svg viewBox="0 0 18 14" aria-hidden="true"><g fill="currentColor"><circle cx="3.5" cy="10.5" r="2.2"/><circle cx="8.5" cy="11" r="2.2"/><circle cx="13.8" cy="10.2" r="2.2"/><circle cx="6" cy="6" r="2.2"/><circle cx="11.5" cy="5.6" r="2.2"/></g></svg>',
+  gas:'<svg viewBox="0 0 18 14" aria-hidden="true"><g fill="currentColor"><circle cx="3" cy="3" r="2"/><circle cx="14.5" cy="4.5" r="2"/><circle cx="8.5" cy="11" r="2"/></g></svg>'};
+function stateTag(sp){const st=STATE[sp];if(!st)return '';const n=STATE_NOTE[sp];
+  return `<span class="stag ${st}">${STATE_ICON[st]}${st[0].toUpperCase()+st.slice(1)}${n?`<em>${n}</em>`:''}</span>`}
+function sideHTML(side,showState){
+  return Object.entries(side).map(([sp,n])=>{const sc=n>8?0.55:n>4?0.7:0.85;
+    return `<div class="group"><div class="ms">${Array.from({length:n},()=>molSVGFull(sp,sc)).join('')}</div><b>${n>1?n+' ':''}${SPECIES[sp].f}</b><small>${n} ${SPECIES[sp].name.toLowerCase()} molecule${n>1?'s':''}</small>${showState?stateTag(sp):''}</div>`}).join('');
+}
+function renderChips(){
+  $('chips').innerHTML=REACTIONS.filter(rx=>!rx.hidden&&(!rx.caseOnly||caseOn)&&((rx.g==='free')===(mode==='free')||log[rx.id]||rx.id===modelSel)).map(rx=>`<button type="button" class="chip" data-rx="${rx.id}" aria-pressed="${rx.id===modelSel}">${rx.name}${log[rx.id]?'<span class="dot" title="Observed in the chamber"></span>':''}</button>`).join('');
+}
+function renderModel(){
+  const rx=REACTIONS.find(x=>x.id===modelSel);renderChips();
+  const tr=tallyOf(rx.r),tp=tallyOf(rx.p),same=ELORDER.every(e=>(tr[e]||0)===(tp[e]||0));
+  $('model').innerHTML=`<div class="mbox">
+    <div class="mside r"><h3>Reactant model</h3><div class="groups">${sideHTML(rx.r)}</div><div class="tally">${tallyHTML(tr)}</div></div>
+    <div class="march"><span>Energy added</span><svg width="64" height="28" viewBox="0 0 64 28" aria-hidden="true"><path d="M2 14h52" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M44 4l14 10-14 10" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Atoms<br>rearrange</span></div>
+    <div class="mside p"><h3>Product model</h3><div class="groups">${sideHTML(rx.p,true)}</div><p class="stnote">States shown are at room temperature.</p><div class="tally">${tallyHTML(tp)}</div></div>
+  </div>
+  <p class="mnote"><b>${fmtSide(rx.r,'')} → ${fmtSide(rx.p,'')}</b>. ${same?'Both sides have the same number of each kind of atom.':''} Needs about ${rx.ea}% energy to start in the chamber.${log[rx.id]?` Observed ${log[rx.id]}× so far.`:''}</p>`;
+}
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;modelSel=b.dataset.rx;renderModel()});
+
+/* ---------- loop ---------- */
+let last=performance.now(),tokT=0,uiT=0;
+function loop(ts){
+  let dt=Math.min(0.033,(ts-last)/1000);last=ts;
+  rt+=dt;{const tg=popped?3.4:((!mols.length&&!events.length)||rt<corkOpenUntil)?1:0;corkLift+=(tg-corkLift)*Math.min(1,dt*(popped?3:7))}
+  if(foamShown<foam)foamShown=Math.min(foam,foamShown+dt*Math.max(1.5,(foam-foamShown)*1.8));else foamShown=foam;
+  if($('tSlow').checked)dt*=0.35;
+  const rxOn=!$('reactView').hidden;
+  if(running&&rxOn){now+=dt;step(dt)}
+  tokT+=dt;if(tokT>1||!tok.ink){readTokens();tokT=0}
+  if(rxOn)frame();
+  uiT+=dt;if(uiT>0.2){refreshUI();uiT=0}
+  $('eout').textContent=Math.round(energy())+'%';
+  requestAnimationFrame(loop);
+}
+const sv=$('sv');let sx;let lastCW=-1,lastSW=-1,rzQ=false;
+function queueResize(){if(rzQ)return;rzQ=true;requestAnimationFrame(()=>{rzQ=false;
+  const a=cv.clientWidth,b=sv?sv.clientWidth:0;
+  if(a!==lastCW){lastCW=a;resize()}if(b!==lastSW){lastSW=b;window.__sResize&&window.__sResize()}})}
+new ResizeObserver(queueResize).observe(cv.parentElement);
+resize();readTokens();
+for(let i=0;i<8;i++)addMol('H2');for(let i=0;i<4;i++)addMol('O2');
+renderModel();refreshUI(true);
+requestAnimationFrame(loop);
+/* ================= ELEPHANT TOOTHPASTE CHALLENGE ================= */
+const GOALS=[
+  {id:'foam',t:'Make foam',ok:()=>foam>0},
+  {id:'cold',t:'Make it react with the energy at 0%',ok:()=>!!chFlags.cold},
+  {id:'half',t:'Fill half the beaker with foam',ok:()=>foam*foamUnit()>=(HC-24)/2},
+  {id:'pop',t:'Overflow the beaker and pop the cork',ok:()=>!!chFlags.pop}
+];
+function setChallenge(on){chOn=on;$('chal').hidden=!on;
+  if(on&&mode==='free')mode='mol';
+  document.querySelectorAll('.mode').forEach(x=>x.setAttribute('aria-pressed',String(on?x.dataset.mode==='tooth':x.dataset.mode===mode)));renderShelf();chUI();requestAnimationFrame(()=>{queueResize();if(on)document.querySelector('#reactView .bench').scrollIntoView({behavior:'smooth',block:'start'})})}
+let chKey='';
+function chUI(){if(!chOn)return;
+  const html=GOALS.map(g=>`<li class="${g.ok()?'ok':''}">${g.t}</li>`).join('');if(html!==chKey){chKey=html;$('goals').innerHTML=html}
+  const ki=mols.filter(m=>m.sp==='KI').length,pe=mols.filter(m=>m.sp==='H2O2').length,so=mols.filter(m=>m.sp==='SOAP').length;
+  const pct=Math.round(foam*foamUnit()/(HC-24)*100);
+  $('chRead').textContent=`H₂O₂ ${pe} · Soap ${so} · KI ${ki}  |  O₂ made: ${o2Made}  |  Foam: ${pct}%${pct>0&&pct<100?'  (about '+Math.ceil((100-pct)/100*24)+' more H₂O₂ to overflow)':''}`;
+}
+setInterval(chUI,300);
+try{if(location.hash==='#toothpaste')setChallenge(true)}catch(e){}
+/* ================= SOLUBILITY LAB ================= */
+const SOL=[
+ {sp:'NaCl',sol:true,ions:[['Na','+'],['Cl','−']],name:'Salt (sodium chloride)',grain:'cube',c:'#f5f7f9',e:'#9aa6b2'},
+ {sp:'KCl',sol:true,ions:[['K','+'],['Cl','−']],name:'Potassium chloride',grain:'cube',c:'#f3eef4',e:'#a597a8'},
+ {sp:'CaCl2',sol:true,ions:[['Ca','2+'],['Cl','−'],['Cl','−']],name:'Calcium chloride',grain:'pellet',c:'#f0f1ea',e:'#a3a68f'},
+ {sp:'UNK',sol:true,ions:[['Na','+'],['NO3','−']],name:'Unknown X',grain:'crystal',c:'#f7f8f4',e:'#9ea596',caseOnly:true},
+ {sp:'NaNO3',sol:true,ions:[['Na','+'],['NO3','−']],name:'Sodium nitrate',grain:'crystal',c:'#f7f8f4',e:'#9ea596'},
+ {sp:'Sugar',sol:true,ions:null,name:'Sugar (sucrose)',grain:'crystal',c:'#fbfbf6',e:'#a9a99a'},
+ {sp:'Fe',sol:false,name:'Iron filings',grain:'filing',c:'#5d6166',e:'#33363a',cloud:'95,95,100'},
+ {sp:'Fe2O3',sol:false,name:'Rust (iron oxide)',grain:'powder',c:'#9a4420',e:'#6b2c12',cloud:'170,80,40'},
+ {sp:'C',sol:false,name:'Carbon (charcoal)',grain:'chunk',c:'#2c2d30',e:'#111214',cloud:'55,55,60'},
+ {sp:'SiO2',sol:false,name:'Sand (silicon dioxide)',grain:'sand',c:'#d8bf88',e:'#9c8452',cloud:'200,180,130'},
+ {sp:'C5H12',sol:false,floats:true,name:'Pentane (oily liquid)',grain:'drop',c:'rgba(238,222,140,.9)',e:'rgba(170,150,60,.9)',cloud:'225,215,150'}
+];
+const SOLBY=Object.fromEntries(SOL.map(o=>[o.sp,o]));
+sx=sv.getContext('2d');
+let sW=600,sH=460,sS=1,sdpr=1,G=null;
+let water=0,waterShown=0,pourT=0,stirUntil=-1,swirl=0,stirBlend=0,ph=0,st=0;
+let units=[],free=[],stats={},addOrder=[];
+let lens={x:0,y:0,set:false,R:80},lensW=[],drag=null,dragMoved=false;
+
+/* views */
+document.querySelector('.views').addEventListener('click',e=>{const b=e.target.closest('.vtab');if(!b)return;showView(b.dataset.view)});
+function showView(id){
+  document.querySelectorAll('.vtab').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.view===id)));
+  $('reactView').hidden=id!=='reactView';$('solView').hidden=id!=='solView';
+  requestAnimationFrame(()=>{sResize();resize()});
+}
+try{if(location.hash==='#solubility')showView('solView')}catch(e){}
+
+/* shelf */
+const solShelf=$('solShelf');
+function buildSolShelf(){solShelf.innerHTML='';
+for(const o of SOL){
+  if(o.caseOnly&&!caseOn)continue;
+  const d=document.createElement('div');d.className='sp';
+  d.innerHTML=`${o.sp==='UNK'?UNK_ICON:molSVG(o.sp)}<div class="nm"><b>${SPECIES[o.sp].f}</b><small>${o.name}</small><div class="btns">
+  <button type="button" data-sp="${o.sp}" data-n="1" aria-label="Add 1 scoop of ${o.name}">+1</button>
+  <button type="button" data-sp="${o.sp}" data-n="5" aria-label="Add 5 scoops of ${o.name}">+5</button></div></div>`;
+  solShelf.appendChild(d);
+}}
+buildSolShelf();
+solShelf.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;for(let i=0;i<+b.dataset.n;i++)addUnit(b.dataset.sp);solUI(true)});
+$('pour').onclick=pour;$('stir').onclick=startStir;
+$('solReset').onclick=()=>{water=0;waterShown=0;units=[];free=[];stats={};addOrder=[];stirUntil=-1;swirl=0;solUI(true)};
+
+function sResize(){
+  const w=sv.clientWidth||sv.parentElement.clientWidth;if(w<60)return;
+  sW=w;sS=w<520?.8:1;
+  const hc=Math.round(Math.min(420,Math.max(290,w*.6))),top=48;sH=top+hc+14;
+  sdpr=Math.min(2,window.devicePixelRatio||1);sv.width=sW*sdpr;sv.height=sH*sdpr;sv.style.height=sH+'px';sx.setTransform(sdpr,0,0,sdpr,0,0);
+  const gx=w<520?10:22;
+  G={top,x0:gx,x1:Math.round(w*.66),y1:top+hc,wx0:Math.round(w*.74),wx1:w-gx};
+  G.L=G.x0+6;G.R=G.x1-6;G.B=G.y1-6;G.fullTop=G.top+24;G.cx=(G.L+G.R)/2;
+  G.wy1=G.y1;G.wy0=G.y1-Math.round(150*sS);
+  lens.R=Math.round(Math.min(82,Math.max(56,(G.R-G.L)*.17)));
+  if(!lens.set){lens.x=G.L+lens.R+18;lens.y=G.B-lens.R-34}
+  clampLens();
+  for(const p of free)clampW(p);repack();
+}
+window.__sResize=sResize;new ResizeObserver(queueResize).observe(sv.parentElement);
+const levelY=ml=>G.B-(ml/500)*(G.B-G.fullTop);
+const hasWater=()=>waterShown>8;
+function clampW(p){const yS=levelY(waterShown);p.x=Math.min(G.R-4,Math.max(G.L+4,p.x));p.y=Math.min(G.B-4,Math.max(yS+4,p.y))}
+function clampLens(){lens.x=Math.min(sW-lens.R-4,Math.max(lens.R+4,lens.x));lens.y=Math.min(sH-lens.R-4,Math.max(lens.R+4,lens.y))}
+
+function addUnit(sp){
+  if(units.length>=140){$('solStatus').textContent='The beaker has plenty in it. Empty it to start a new test.';return}
+  const o=SOLBY[sp];stats[sp]=stats[sp]||{added:0,dis:0,stirT:0};stats[sp].added++;if(!addOrder.includes(sp))addOrder.push(sp);
+  units.push({sp,floats:!!o.floats,x:G.cx+(Math.random()-.5)*40,y:G.top-14,jx:(Math.random()-.5)*4,jy:(Math.random()-.5)*3,a:Math.random()*6.28,stir:0,sx:G.cx,sy:G.B,k:1,dz:0,
+    seed:Array.from({length:8},()=>.7+Math.random()*.6)});
+  repack();
+}
+/* undissolved solids pool into a tight mound in the middle of the bottom; floating liquids form a layer on top */
+function repack(){
+  if(!G)return;
+  const onTop=p=>p.floats&&hasWater(),ord=sp=>addOrder.indexOf(sp);
+  const pile=units.filter(p=>!onTop(p)).sort((a,b)=>ord(a.sp)-ord(b.sp)),g=13*sS;
+  let i=0,row=0;const n0=Math.max(5,Math.min(22,Math.ceil(Math.sqrt(pile.length)*2.4)));
+  while(i<pile.length){const cap=Math.max(2,n0-row*2),inRow=Math.min(cap,pile.length-i);
+    for(let c=0;c<inRow;c++,i++){const p=pile[i];p.sx=G.cx+(c-(inRow-1)/2)*g+p.jx;p.sy=G.B-g*.55-row*g*.78+p.jy}row++}
+  const fl=units.filter(onTop),uf=15*sS,n1=Math.max(3,Math.floor((G.R-G.L-30)/uf)),yS=levelY(waterShown);
+  fl.forEach((p,j)=>{const r=Math.floor(j/n1),c=j%n1,inRow=Math.min(n1,fl.length-r*n1);p.sx=G.cx+(c-(inRow-1)/2)*uf+p.jx*.5;p.sy=yS+5*sS+r*6*sS})
+}
+function pour(){
+  if(water>=400){$('solStatus').textContent='The beaker is full at 400 mL. Empty it to start again.';return}
+  water+=100;pourT=1.1;
+}
+function startStir(){stirUntil=st+3.2}
+function dissolve(p){
+  units.splice(units.indexOf(p),1);stats[p.sp].dis++;
+  const o=SOLBY[p.sp],mk=(extra)=>Object.assign({x:p.x+(Math.random()-.5)*8,y:p.y+(Math.random()-.5)*8,vx:(Math.random()-.5)*90,vy:(Math.random()-.5)*90,
+    lx:(Math.random()-.5)*lens.R*1.4,ly:(Math.random()-.5)*lens.R*1.4,lvx:0,lvy:0,la:Math.random()*6.28,src:p.sp},extra);
+  if(o.ions)o.ions.forEach(([el,ch])=>free.push(mk(ELEM[el]?{el,ch}:{sp:el,ch})));else free.push(mk({sp:p.sp}));
+}
+function swirlVel(p,k){const yS=levelY(waterShown),cy=(yS+G.B)/2,dx=p.x-G.cx,dy=(p.y-cy)*1.6,r=Math.hypot(dx,dy)||1;
+  const sp=swirl*k*sS*Math.min(1,r/40);return [-dy/r*sp,dx/r*sp*.6]}
+function brown(p,dt,amp){
+  p.vx+=(Math.random()-.5)*amp*dt;p.vy+=(Math.random()-.5)*amp*dt;p.vx*=.97;p.vy*=.97;
+  const [sx_,sy_]=swirlVel(p,110);p.x+=(p.vx+sx_)*dt;p.y+=(p.vy+sy_)*dt;
+  const yS=levelY(waterShown);
+  if(p.x<G.L+4){p.x=G.L+4;p.vx=Math.abs(p.vx)}if(p.x>G.R-4){p.x=G.R-4;p.vx=-Math.abs(p.vx)}
+  if(p.y<yS+4){p.y=yS+4;p.vy=Math.abs(p.vy)}if(p.y>G.B-4){p.y=G.B-4;p.vy=-Math.abs(p.vy)}
+}
+function lensWalk(p,dt,amp,lim){
+  p.lvx=(p.lvx||0)+(Math.random()-.5)*amp*dt;p.lvy=(p.lvy||0)+(Math.random()-.5)*amp*dt;p.lvx*=.95;p.lvy*=.95;
+  p.lx+=p.lvx*dt;p.ly+=p.lvy*dt;if(swirl>0){const r=swirl*1.6*dt,c=Math.cos(r),s=Math.sin(r),x=p.lx;p.lx=x*c-p.ly*s;p.ly=x*s+p.ly*c}const d=Math.hypot(p.lx,p.ly);
+  if(d>lim){p.lx*=lim/d;p.ly*=lim/d;p.lvx*=-.5;p.lvy*=-.5}
+  if(p.la!=null)p.la+=dt*(p.lva||.8);
+}
+function sStep(dt){
+  st+=dt;
+  if(pourT>0)pourT-=dt;
+  waterShown+=(water-waterShown)*Math.min(1,dt*(pourT>0?1.4:4));if(Math.abs(water-waterShown)<.3)waterShown=water;
+  const stirring=st<stirUntil;
+  if(stirring)swirl+=(1-swirl)*Math.min(1,dt*3);else{swirl*=Math.exp(-dt*.9);if(swirl<.01)swirl=0}
+  stirBlend+=((stirring?1:0)-stirBlend)*Math.min(1,dt*6);ph+=dt*7*stirBlend;
+  for(const f of free)brown(f,dt,520);
+  // magnifier sample: water molecules and a few dissolved particles moving around inside the lens
+  const LW=Math.round(14*(lens.R/80)*(lens.R/80))+4;
+  while(lensW.length<LW)lensW.push({lx:(Math.random()-.5)*lens.R*1.4,ly:(Math.random()-.5)*lens.R*1.4,la:Math.random()*6.28,lva:(Math.random()-.5)*3});
+  if(lensW.length>LW)lensW.length=LW;
+  for(const m of lensW)lensWalk(m,dt,700,lens.R-12);
+  for(const f of free.slice(0,12))lensWalk(f,dt,700,lens.R-12);
+  repack();
+  const wet=hasWater(),yS=levelY(waterShown);
+  for(const sp in stats){const hasUnd=units.some(p=>p.sp===sp);if(wet&&swirl>.4&&hasUnd)stats[sp].stirT+=dt}
+  for(const p of units.slice()){
+    const o=SOLBY[p.sp],inWater=wet&&p.y>yS-4;
+    if(p.dz){p.k-=dt*1.6;p.x+=swirlVel(p,95)[0]*dt;if(p.k<=0.05)dissolve(p);continue}
+    if(inWater&&swirl>.35)p.stir=1;
+    if(p.stir>0&&wet){
+      const [vx,vy]=swirlVel(p,95);p.x+=vx*dt+(Math.random()-.5)*30*dt;p.y+=vy*dt+(Math.random()-.5)*30*dt;
+      if(swirl<.35){p.stir-=dt*.7;p.y+=(p.floats?-55:65)*dt;p.x+=(G.cx-p.x)*dt*.4}else p.y+=(p.floats?-8:-10)*dt*swirl;
+      clampW(p);p.a+=dt*2.2;
+    } else {
+      p.stir=0;const k=Math.min(1,dt*(p.y<yS?5:2.6));p.x+=(p.sx-p.x)*k;p.y+=(p.sy-p.y)*k;
+    }
+    if(o.sol&&inWater){const rate=swirl>.2?1.1*swirl:.022;if(Math.random()<rate*dt)p.dz=1}
+  }
+}
+
+/* ---------- drawing ---------- */
+function atomS(el,x,y,k,alpha=1){
+  const E=ELEM[el],r=E.r*k;sx.globalAlpha=alpha;
+  const g=sx.createRadialGradient(x-r*.35,y-r*.4,r*.15,x,y,r);g.addColorStop(0,'#ffffff');g.addColorStop(.28,E.c);g.addColorStop(1,E.e);
+  sx.beginPath();sx.arc(x,y,r,0,6.2832);sx.fillStyle=g;sx.fill();sx.lineWidth=1;sx.strokeStyle='rgba(0,0,0,.28)';sx.stroke();
+  if(r>=8.2&&alpha>.8){sx.fillStyle=E.t;sx.font=`700 ${Math.round(r*.95)}px JetBrains Mono, monospace`;sx.textAlign='center';sx.textBaseline='middle';sx.fillText(el,x,y+.5)}
+  sx.globalAlpha=1;
+}
+function glyphS(sp,x,y,a,k,alpha){const c=Math.cos(a),s=Math.sin(a);for(const [el,ax,ay] of SPECIES[sp].atoms)atomS(el,x+(ax*c-ay*s)*k,y+(ax*s+ay*c)*k,k,alpha)}
+function badge(x,y,ch){const w=ch.length>1?15:11;
+  sx.fillStyle='#ffffff';sx.strokeStyle='#33404c';sx.lineWidth=1;sx.beginPath();
+  sx.moveTo(x-w/2+5,y-5.5);sx.arcTo(x+w/2,y-5.5,x+w/2,y+5.5,5);sx.arcTo(x+w/2,y+5.5,x-w/2,y+5.5,5);sx.arcTo(x-w/2,y+5.5,x-w/2,y-5.5,5);sx.arcTo(x-w/2,y-5.5,x+w/2,y-5.5,5);sx.closePath();sx.fill();sx.stroke();
+  sx.fillStyle='#1c2630';sx.font='700 10px Lexend, sans-serif';sx.textAlign='center';sx.textBaseline='middle';sx.fillText(ch,x,y+.5)}
+function ionAt(el,ch,x,y,k){const r=ELEM[el].r*k;atomS(el,x,y,k);badge(x+r*.8,y-r*.8,ch)}
+/* a visible grain or crystal of the substance (what you would actually see) */
+function grainS(p){
+  const o=SOLBY[p.sp],s=13*sS*p.k,sd=p.seed;if(s<.4)return;
+  sx.save();sx.translate(p.x,p.y);sx.rotate(p.a);sx.fillStyle=o.c;sx.strokeStyle=o.e;sx.lineWidth=1;
+  switch(o.grain){
+    case 'cube':sx.fillRect(-s/2,-s/2,s,s);sx.strokeRect(-s/2,-s/2,s,s);sx.fillStyle='rgba(255,255,255,.8)';sx.fillRect(-s/2+1.5,-s/2+1.5,s*.4,s*.25);break;
+    case 'crystal':sx.beginPath();sx.moveTo(0,-s*.6);sx.lineTo(s*.5,-s*.1);sx.lineTo(s*.3,s*.55);sx.lineTo(-s*.35,s*.5);sx.lineTo(-s*.55,-s*.05);sx.closePath();sx.fill();sx.stroke();break;
+    case 'pellet':sx.beginPath();sx.ellipse(0,0,s*.55,s*.45,0,0,6.28);sx.fill();sx.stroke();break;
+    case 'filing':sx.beginPath();sx.rect(-s*.7,-s*.16,s*1.4,s*.32);sx.fill();sx.stroke();break;
+    case 'powder':for(let i=0;i<4;i++){sx.beginPath();sx.arc((sd[i]-1)*s*1.1,(sd[i+4]-1)*s*1.1,s*.28,0,6.28);sx.fill()}break;
+    case 'drop':sx.beginPath();sx.ellipse(0,0,s*.95,s*.38,-p.a,0,6.28);sx.fill();sx.stroke();break;
+    default:{sx.beginPath();const n=o.grain==='chunk'?6:7;for(let i=0;i<n;i++){const t=i/n*6.283,r=s*.5*sd[i%8];i?sx.lineTo(Math.cos(t)*r,Math.sin(t)*r):sx.moveTo(Math.cos(t)*r,Math.sin(t)*r)}sx.closePath();sx.fill();sx.stroke()}
+  }
+  sx.restore();
+}
+function beakerPath(x0,x1,y0,y1,cr,flare){sx.beginPath();sx.moveTo(x0-flare,y0-3);sx.quadraticCurveTo(x0-1,y0,x0,y0+7);sx.lineTo(x0,y1-cr);sx.quadraticCurveTo(x0,y1,x0+cr,y1);
+  sx.lineTo(x1-cr,y1);sx.quadraticCurveTo(x1,y1,x1,y1-cr);sx.lineTo(x1,y0+7);sx.quadraticCurveTo(x1+1,y0,x1+flare*.5,y0-1)}
+function rodPos(){
+  const idleT=[G.R-14,G.B-8],idleH=[G.x1+30,G.top-30];
+  const rx=(G.R-G.L)*.27,stT=[G.cx+Math.cos(ph)*rx,G.B-30+Math.sin(ph)*9],stH=[G.cx+Math.cos(ph)*rx*.25,G.top-34];
+  const b=stirBlend,l=(a,c)=>[a[0]+(c[0]-a[0])*b,a[1]+(c[1]-a[1])*b];return {tip:l(idleT,stT),head:l(idleH,stH)};
+}
+/* what the magnifier is looking at */
+function lensTarget(){
+  const yS=levelY(waterShown);let best=null,bd=lens.R*.75;
+  for(const p of units){const d=Math.hypot(p.x-lens.x,p.y-lens.y);if(d<bd){bd=d;best=p}}
+  if(best)return {kind:'solid',sp:best.sp};
+  const inside=lens.x>G.L&&lens.x<G.R&&lens.y>G.top&&lens.y<G.B;
+  if(!inside)return {kind:'out'};
+  if(hasWater()&&lens.y>yS)return {kind:'water'};
+  return {kind:'air'};
+}
+function drawLattice(sp,R){
+  const o=SOLBY[sp],jit=()=>(Math.random()-.5)*1.2;
+  if(sp==='NaNO3'||sp==='UNK'){
+    const k=.7*sS,step=SPECIES.NO3.rad*k*2.1;
+    for(let gy=-R;gy<=R;gy+=step)for(let gx=-R;gx<=R;gx+=step){const i=Math.round(gx/step),j=Math.round(gy/step);
+      if(((i+j)%2+2)%2)atomS('Na',lens.x+gx+jit(),lens.y+gy+jit(),.95*sS);else glyphS('NO3',lens.x+gx+jit(),lens.y+gy+jit(),0,k,1)}
+  } else if(o.ions){
+    const k=.95*sS,step=ELEM.Cl.r*k*2.05;
+    for(let gy=-R;gy<=R;gy+=step)for(let gx=-R;gx<=R;gx+=step){
+      const i=Math.round(gx/step),j=Math.round(gy/step);let el;
+      if(sp==='CaCl2')el=((i%3+3)%3===1&&(j%2+2)%2===0)?'Ca':'Cl';else el=((i+j)%2+2)%2?o.ions[0][0]:'Cl';
+      atomS(el,lens.x+gx+jit(),lens.y+gy+jit(),k);
+    }
+  } else if(SPECIES[sp].atoms.length===1){
+    const k=.95*sS,step=ELEM[sp].r*k*2;
+    for(let gy=-R;gy<=R;gy+=step*.87)for(let gx=-R;gx<=R;gx+=step){const off=(Math.round(gy/(step*.87))%2)?step/2:0;atomS(sp,lens.x+gx+off+jit(),lens.y+gy+jit(),k)}
+  } else {
+    const k=(sp==='Sugar'?.42:sp==='C5H12'?.55:.7)*sS,rad=SPECIES[sp].rad*k,stepX=rad*2.05,stepY=sp==='C5H12'||sp==='SiO2'?rad*1.1:rad*1.9;
+    for(let gy=-R;gy<=R;gy+=stepY)for(let gx=-R;gx<=R;gx+=stepX)glyphS(sp,lens.x+gx+jit(),lens.y+gy+jit(),0,k,1);
+  }
+}
+function drawLens(){
+  const R=lens.R,t=lensTarget();
+  // handle
+  sx.lineCap='round';sx.strokeStyle='#3b3f45';sx.lineWidth=10*sS;sx.beginPath();sx.moveTo(lens.x+R*.72,lens.y+R*.72);sx.lineTo(lens.x+R*1.05,lens.y+R*1.05);sx.stroke();
+  sx.save();sx.beginPath();sx.arc(lens.x,lens.y,R,0,6.2832);sx.clip();
+  sx.fillStyle=tok.panel;sx.fillRect(lens.x-R,lens.y-R,2*R,2*R);
+  let cap;
+  if(t.kind==='solid'){
+    drawLattice(t.sp,R+10);
+    cap=`Solid ${SPECIES[t.sp].f}: particles packed tightly`;
+  } else if(t.kind==='water'){
+    sx.fillStyle='rgba(70,150,230,.18)';sx.fillRect(lens.x-R,lens.y-R,2*R,2*R);
+    for(const m of lensW)glyphS('H2O',lens.x+m.lx,lens.y+m.ly,m.la,.8*sS,.55);
+    const shown=free.slice(0,12);
+    for(const f of shown){if(f.el)ionAt(f.el,f.ch,lens.x+f.lx,lens.y+f.ly,.85*sS);
+      else if(f.ch){const k=.75*sS;glyphS(f.sp,lens.x+f.lx,lens.y+f.ly,f.la,k,1);badge(lens.x+f.lx+SPECIES[f.sp].rad*k*.75,lens.y+f.ly-SPECIES[f.sp].rad*k*.75,f.ch)}
+      else glyphS(f.sp,lens.x+f.lx,lens.y+f.ly,f.la,.42*sS,1)}
+    const sup=c=>c==='2+'?'²⁺':c==='+'?'⁺':'⁻';const kinds=[...new Set(free.map(f=>f.el?f.el+sup(f.ch):SPECIES[f.sp].f+(f.ch?sup(f.ch):'')))];
+    cap=kinds.length?`Water with dissolved ${kinds.join(', ')}`:'Water molecules only';
+    if(shown.some(f=>f.src==='UNK')){caseFlags.lensUnk=true;cap='Dissolved Unknown X: read the letters on its atoms'}
+  } else if(t.kind==='air'){cap='Air: no water here';}
+  else cap='Drag me into the beaker';
+  sx.restore();
+  sx.strokeStyle='#3b3f45';sx.lineWidth=6*sS;sx.beginPath();sx.arc(lens.x,lens.y,R,0,6.2832);sx.stroke();
+  sx.strokeStyle='rgba(255,255,255,.55)';sx.lineWidth=2;sx.beginPath();sx.arc(lens.x,lens.y,R-5,3.6,4.6);sx.stroke();
+  // caption
+  sx.font=`600 ${Math.round(11*sS)}px Lexend, sans-serif`;sx.textAlign='center';sx.textBaseline='bottom';
+  const lines=['Magnifier ×100,000,000',cap],ty=lens.y-R-6;
+  const w=Math.max(...lines.map(l=>sx.measureText(l).width))+14,lx=Math.min(sW-w/2-2,Math.max(w/2+2,lens.x));
+  sx.fillStyle=tok.panel;sx.globalAlpha=.92;sx.fillRect(lx-w/2,ty-30,w,30);sx.globalAlpha=1;
+  sx.fillStyle=tok.muted;sx.fillText(lines[0],lx,ty-16);sx.fillStyle=tok.ink;sx.fillText(lines[1],lx,ty-2);
+}
+function drawTags(){
+  const yS=levelY(waterShown);
+  if(!(hasWater()&&swirl<.08))return;
+  const settled=units.filter(p=>!SOLBY[p.sp].sol&&!p.floats&&stats[p.sp].stirT>2&&Math.abs(p.y-p.sy)<4);
+  sx.font=`600 ${Math.round(12*sS)}px Lexend, sans-serif`;sx.textBaseline='bottom';sx.textAlign='center';sx.strokeStyle=tok.ink;sx.lineWidth=1.5;
+  const tag=(arr,text)=>{const w=sx.measureText(text).width,cx=arr.reduce((a,p)=>a+p.x,0)/arr.length,top=Math.min(...arr.map(p=>p.y))-10;
+    const x=Math.min(G.R-w/2-30,Math.max(G.L+w/2+4,cx)),y=top-6;
+    sx.fillStyle=tok.panel;sx.globalAlpha=.9;sx.fillRect(x-w/2-5,y-16,w+10,19);sx.globalAlpha=1;sx.fillStyle=tok.ink;sx.fillText(text,x,y);
+    sx.beginPath();sx.moveTo(cx,y+3);sx.lineTo(cx,top+2);sx.stroke()};
+  if(settled.length)tag(settled,'Did not dissolve: pooled on the bottom');
+  const fl=units.filter(p=>p.floats&&stats[p.sp].stirT>2&&Math.abs(p.y-p.sy)<4);
+  if(fl.length)tag(fl,'Did not dissolve: floats on top');
+}
+function sDraw(){
+  const {x0,x1,top,y1}=G,cr=20*sS,yS=levelY(waterShown);
+  sx.clearRect(0,0,sW,sH);
+  beakerPath(x0,x1,top,y1,cr,9);sx.closePath();sx.fillStyle=tok.chamber;sx.fill();
+  sx.save();beakerPath(x0,x1,top,y1,cr,9);sx.closePath();sx.clip();
+  if(waterShown>0.5){
+    sx.fillStyle='rgba(70,150,230,.20)';sx.fillRect(x0,yS,x1-x0,y1-yS);
+    const cl={};for(const p of units){const c=SOLBY[p.sp].cloud;if(c&&p.stir>0)cl[c]=(cl[c]||0)+p.stir}
+    for(const c in cl){sx.fillStyle=`rgba(${c},${Math.min(.32,cl[c]*.025)})`;sx.fillRect(x0,yS,x1-x0,y1-yS)}
+    sx.beginPath();for(let x=x0;x<=x1;x+=4){const yy=yS+Math.sin(x/18+st*6)*swirl*3+Math.sin(x/7+st*2)*.6;x===x0?sx.moveTo(x,yy):sx.lineTo(x,yy)}
+    sx.strokeStyle='rgba(60,140,220,.7)';sx.lineWidth=2;sx.stroke();
+  }
+  const gTop=G.fullTop,gBot=G.B;sx.strokeStyle=tok.muted;sx.fillStyle=tok.muted;sx.globalAlpha=.75;sx.lineWidth=1.5;
+  sx.font=`500 ${Math.round(10*sS)}px Lexend, sans-serif`;sx.textAlign='right';sx.textBaseline='middle';
+  for(let k=1;k<=10;k++){const yy=gBot-(gBot-gTop)*k/10,maj=k%2===0;sx.beginPath();sx.moveTo(x1-6,yy);sx.lineTo(x1-(maj?22:14),yy);sx.stroke();if(maj&&k<10)sx.fillText(`${k*50}`,x1-26,yy)}
+  sx.textAlign='left';sx.fillText('mL',x1-24,gTop-12);sx.globalAlpha=1;
+  const hl=sx.createLinearGradient(x0,0,x0+24,0);hl.addColorStop(0,'rgba(255,255,255,.35)');hl.addColorStop(1,'rgba(255,255,255,0)');sx.fillStyle=hl;sx.fillRect(x0+4,top+20,20,y1-top-50);
+  // dissolved particles: far too small to see; drawn as faint specks
+  for(const f of free){sx.fillStyle=f.el?ELEM[f.el].e:'#8a8a80';sx.globalAlpha=.35;sx.fillRect(f.x,f.y,1.3,1.3)}sx.globalAlpha=1;
+  sx.restore();
+  for(const p of units)grainS(p);
+  beakerPath(x0,x1,top,y1,cr,9);sx.strokeStyle=tok.muted;sx.lineWidth=3;sx.lineJoin='round';sx.stroke();
+  sx.font=`700 ${Math.round(11*sS)}px Lexend, sans-serif`;sx.textAlign='left';sx.textBaseline='bottom';sx.fillStyle=tok.muted;sx.fillText('OPEN BEAKER',x0+4,top-8);
+  // stir stick
+  const {tip,head}=rodPos(),idle=stirBlend<.05;
+  const pending=idle&&hasWater()&&units.some(p=>!(stats[p.sp]&&stats[p.sp].stirT>2));
+  if(pending){sx.strokeStyle=tok.flame;sx.globalAlpha=.35+.3*Math.sin(st*5);sx.lineWidth=16*sS;sx.lineCap='round';sx.beginPath();sx.moveTo(...tip);sx.lineTo(...head);sx.stroke();sx.globalAlpha=1}
+  sx.lineCap='round';sx.strokeStyle='rgba(80,100,120,.9)';sx.lineWidth=9*sS;sx.beginPath();sx.moveTo(...tip);sx.lineTo(...head);sx.stroke();
+  sx.strokeStyle='rgba(215,228,240,.97)';sx.lineWidth=6*sS;sx.stroke();
+  sx.strokeStyle='rgba(255,255,255,.9)';sx.lineWidth=1.5;sx.beginPath();sx.moveTo(tip[0]-1.5,tip[1]);sx.lineTo(head[0]-1.5,head[1]);sx.stroke();
+  if(idle){sx.font=`600 ${Math.round(11*sS)}px Lexend, sans-serif`;sx.fillStyle=pending?tok.flame:tok.muted;sx.textAlign='left';sx.textBaseline='bottom';sx.fillText('Stir stick',Math.min(head[0]+6,sW-60),head[1]+4)}
+  // distilled water beaker
+  const {wx0,wx1,wy0,wy1}=G,wl=Math.max(0,400-water)/400,wtop=wy1-6-(wy1-wy0-22)*wl;
+  sx.save();beakerPath(wx0,wx1,wy0,wy1,10,6);sx.closePath();sx.fillStyle=tok.chamber;sx.fill();sx.clip();
+  if(wl>0){sx.fillStyle='rgba(70,150,230,.35)';sx.fillRect(wx0,wtop,wx1-wx0,wy1-wtop)}sx.restore();
+  beakerPath(wx0,wx1,wy0,wy1,10,6);sx.strokeStyle=tok.muted;sx.lineWidth=2.5;sx.stroke();
+  sx.fillStyle=tok.ink;sx.font=`600 ${Math.round(12*sS)}px Lexend, sans-serif`;sx.textAlign='center';sx.textBaseline='bottom';
+  const wcx=(wx0+wx1)/2;sx.fillText('Distilled',wcx,wy0-20);sx.fillText('water',wcx,wy0-5);
+  sx.fillStyle=tok.muted;sx.font=`500 ${Math.round(11*sS)}px Lexend, sans-serif`;sx.textBaseline='top';sx.fillText(wl>0?'click to pour':'empty',wcx,wy1+2);
+  if(pourT>0){const a=Math.min(1,pourT*3);sx.strokeStyle=`rgba(70,150,230,${.75*a})`;sx.lineWidth=5*sS;sx.lineCap='round';sx.beginPath();
+    sx.moveTo(wx0+4,wy0);sx.quadraticCurveTo((wx0+G.cx)/2+20,top-46,G.cx+30,top-6);sx.lineTo(G.cx+30+Math.sin(st*30),yS);sx.stroke()}
+  if($('tLens').checked)drawLens();
+  drawTags();
+}
+
+/* pointer: drag the magnifier, click the stir stick or the water beaker */
+function segDist(px,py,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((px-a[0])*dx+(py-a[1])*dy)/(dx*dx+dy*dy)));return Math.hypot(px-a[0]-t*dx,py-a[1]-t*dy)}
+function pt(e){const r=sv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
+function hit(x,y){const {tip,head}=rodPos();
+  if($('tLens').checked&&Math.hypot(x-lens.x,y-lens.y)<lens.R+4)return 'lens';
+  if(segDist(x,y,tip,head)<16)return 'rod';if(x>G.wx0-6&&x<G.wx1+6&&y>G.wy0-36&&y<G.wy1+16)return 'wash';return null}
+sv.addEventListener('pointerdown',e=>{const [x,y]=pt(e);if(hit(x,y)==='lens'){drag={dx:x-lens.x,dy:y-lens.y};dragMoved=false;sv.setPointerCapture(e.pointerId);e.preventDefault()}});
+sv.addEventListener('pointermove',e=>{const [x,y]=pt(e);
+  if(drag){lens.x=x-drag.dx;lens.y=y-drag.dy;lens.set=true;clampLens();dragMoved=true;sv.style.cursor='grabbing';return}
+  const h=hit(x,y);sv.style.cursor=h==='lens'?'grab':h?'pointer':'default'});
+sv.addEventListener('pointerup',()=>{drag=null});
+sv.addEventListener('click',e=>{if(dragMoved){dragMoved=false;return}const [x,y]=pt(e),h=hit(x,y);if(h==='rod')startStir();else if(h==='wash')pour()});
+
+/* results + status */
+let solKey='';
+function solUI(force){
+  const rows=addOrder.map(sp=>{const o=SOLBY[sp],s=stats[sp],left=units.filter(p=>p.sp===sp).length;let res;
+    if(!hasWater()&&water===0)res='<span class="res wait">Needs water</span>';
+    else if(o.sol&&left===0)res='<span class="res ok">Soluble</span>';
+    else if(o.sol&&s.dis>0&&s.stirT>0)res='<span class="res ok">Dissolving…</span>';
+    else if(!o.sol&&s.stirT>2)res=`<span class="res no">Insoluble · ${o.floats?'floats':'sinks'}</span>`;
+    else res='<span class="res wait">Stir to test</span>';
+    return `<tr><td><b>${SPECIES[sp].f}</b><br><small>${o.name}</small></td><td>${s.dis} of ${s.added}</td><td>${res}</td></tr>`}).join('');
+  const html=rows||'<tr><td colspan="3" style="text-align:left;color:var(--muted)">Add water and a substance, then stir.</td></tr>';
+  if(force||html!==solKey){solKey=html;$('solTable').innerHTML=html}
+  let msg;
+  if(water===0&&!units.length)msg='<b>Step 1:</b> Pour distilled water into the open beaker. Click the water beaker or the Pour button.';
+  else if(water===0)msg='The solid is sitting in a dry beaker. Nothing dissolves without water. <b>Pour some water in.</b>';
+  else if(!units.length&&!free.length)msg='<b>Step 2:</b> Add a substance from the shelf.';
+  else if(swirl>.3)msg='Stirring… Watch the solid. Does it disappear into the water, or stay in pieces?';
+  else if(units.some(p=>!(stats[p.sp].stirT>2)))msg='<b>Step 3:</b> Click the stir stick to stir the water.';
+  else if(units.length)msg='The stirring has stopped. The pieces that did not dissolve have pooled together. Drag the magnifier over them to see their particles.';
+  else msg='Everything dissolved. You can’t see it, but it is still there. Drag the magnifier into the water to see the dissolved particles between the water molecules.';
+  const el=$('solStatus');if(el.innerHTML!==msg)el.innerHTML=msg;
+}
+
+let sLast=performance.now(),sUiT=0;
+function sLoop(ts){
+  const dt=Math.min(.033,(ts-sLast)/1000);sLast=ts;
+  if(!$('solView').hidden&&G){if(!tok.ink)readTokens();sStep(dt);sDraw();sUiT+=dt;if(sUiT>.25){solUI();sUiT=0}}
+  requestAnimationFrame(sLoop);
+}
+sResize();solUI(true);requestAnimationFrame(sLoop);
+/* ================= STEM CASE: THE CREEKSIDE SPILL ================= */
+const SUSPECTS=[
+ {id:'salt',name:'Table salt',f:'NaCl',use:'Cafeteria supplies'},
+ {id:'road',name:'Road salt',f:'CaCl₂',use:'Melts ice on roads'},
+ {id:'sugar',name:'Sugar',f:'C₁₂H₂₂O₁₁',use:'Bakery delivery'},
+ {id:'sand',name:'White sand',f:'SiO₂',use:'Playground sand'},
+ {id:'nitrate',name:'Fertilizer',f:'NaNO₃',use:'Sodium nitrate, farm supply'}
+];
+const SUSP_OPTS=SUSPECTS.map(s=>({v:s.id,t:`${s.name} (${s.f})`}));
+const caseFlags={lensUnk:false};
+const go=(id,t)=>`<button type="button" class="golink" data-go="${id}">${t}</button>`;
+const STAGES=[
+ {id:'brief',title:'The spill',
+  body:`<p>Early this morning a delivery truck tipped over on Mill Road, right next to Creekside Creek. A torn bag spilled white powder onto the creek bank, and rain is on the way.</p>
+  <p>The truck carried supplies for five customers, and this bag’s label washed off. You are the field chemist for the Creekside Water Lab. Your job is to identify the powder, which the lab is calling <b>Unknown X</b>, and decide whether it is a danger to the creek.</p>
+  <p>The five suspects are on the board above. Each test you run will help you cross some off.</p>`,
+  tasks:[],
+  qs:[
+   {id:'predict',type:'mc',prompt:'Before you test anything, which suspect do you think Unknown X is?',opts:SUSP_OPTS,answer:null},
+   {id:'why',type:'text',prompt:'Why do you think so?',min:10}
+  ]},
+ {id:'dissolve',title:'Test 1: Does it dissolve?',
+  body:`<p>Rain will wash the powder toward the creek, so first find out what happens when it meets water.</p>`,
+  tasks:[
+   {id:'d1',html:`${go('solView','Open the Solubility tab')} and pour at least 200 mL of water.`,check:()=>water>=200},
+   {id:'d2',html:'Add 3 scoops of <b>Unknown X</b> from the top shelf.',check:()=>(stats.UNK?stats.UNK.added:0)>=3},
+   {id:'d3',html:'Stir until the results table shows a result for Unknown X.',check:()=>!!stats.UNK&&stats.UNK.added>0&&(stats.UNK.dis>=stats.UNK.added||stats.UNK.stirT>2)}
+  ],
+  tip:'Not sure how a suspect behaves in water? Test it in the beaker too. Real chemists compare the unknown with known samples.',
+  qs:[
+   {id:'sol',type:'mc',prompt:'Is Unknown X soluble in water?',opts:[{v:'yes',t:'Yes, it is soluble'},{v:'no',t:'No, it is insoluble'}],answer:'yes',
+    hint:'Look at the results table. Did all the scoops dissolve, or are there grains left on the bottom?',explain:'All of Unknown X dissolved, so it is soluble.'},
+   {id:'out1',type:'multi',prompt:'Which suspect can you cross off? (Test the suspects in the beaker if you are not sure.)',opts:SUSP_OPTS,answer:['sand'],cross:true,
+    hint:'Which suspect would still be sitting on the bottom after stirring? Try testing white sand.',explain:'Sand does not dissolve, so Unknown X cannot be sand.'}
+  ]},
+ {id:'zoom',title:'Test 2: Zoom in',
+  body:`<p>Unknown X seemed to vanish in the water. It is still there, just broken into pieces far too small to see. Use the magnifier to look at those pieces.</p>`,
+  tasks:[
+   {id:'z1',html:`In the ${go('solView','Solubility tab')}, make sure <b>Show magnifier</b> is on. Drag the magnifier into the water where Unknown X dissolved.`,check:()=>caseFlags.lensUnk}
+  ],
+  tip:'The faint pink and white particles are water molecules. Look past them at the brighter particles.',
+  qs:[
+   {id:'ions',type:'mc',prompt:'What do the dissolved particles of Unknown X look like?',opts:[{v:'mol',t:'Whole molecules with no charge'},{v:'ion',t:'Particles with + and − charges (ions)'},{v:'none',t:'Nothing is there. It disappeared.'}],answer:'ion',
+    hint:'Look for the small + and − badges on the particles.',explain:'Unknown X split into charged particles called ions.'},
+   {id:'out2',type:'multi',prompt:'Sugar dissolves as whole molecules with no charge. Salts split into ions. Which suspect can you cross off now?',opts:SUSP_OPTS,answer:['sugar'],cross:true,
+    hint:'Which suspect is not a salt?',explain:'Sugar would not make ions, so Unknown X is not sugar.'},
+   {id:'atoms',type:'multi',prompt:'Which kinds of atoms are in the dissolved particles of Unknown X? Read the letters on the atoms.',opts:['Na','Cl','Ca','N','O','C'].map(v=>({v,t:v})),answer:['Na','N','O'],
+    hint:'Ignore the faint water molecules. Look at the purple, blue and bright red atoms.',explain:'Unknown X contains sodium (Na), nitrogen (N) and oxygen (O).'},
+   {id:'out3',type:'multi',prompt:'Compare those atoms with each suspect’s formula. Which suspects can you cross off?',opts:SUSP_OPTS,answer:['salt','road'],cross:true,
+    hint:'Which suspects contain chlorine (Cl)? Unknown X has no Cl.',explain:'Table salt and road salt both contain chlorine. Unknown X does not.'}
+  ]},
+ {id:'react',title:'Test 3: Confirm with a reaction',
+  body:`<p>Only one suspect is left. A good chemist still confirms a result with a second, different test.</p>
+  <p>Sodium nitrate is known to give oxygen to metals when it is very hot. Table salt does not. If Unknown X is sodium nitrate, it should react with iron and turn it into rust.</p>`,
+  tasks:[
+   {id:'r1',html:`${go('reactView','Open the Chemical reactions tab')}, click <b>Empty chamber</b>, then add 10 Fe (iron) and 15 <b>Unknown X</b>.`,check:()=>(mols.some(m=>m.sp==='Fe')&&mols.some(m=>m.sp==='UNK'))||(log.unk||0)>0},
+   {id:'r2',html:'Raise the energy slider until a reaction happens.',check:()=>(log.unk||0)>0}
+  ],
+  tip:'Try a low energy first, then a high one. Watch the Reactions observed panel.',
+  qs:[
+   {id:'prod',type:'mc',prompt:'What new substances formed?',opts:[{v:'a',t:'Iron oxide (Fe₂O₃) and sodium nitrite (NaNO₂)'},{v:'b',t:'Table salt (NaCl) and water (H₂O)'},{v:'c',t:'No new substances formed'}],answer:'a',
+    hint:'Look at the equation in the Reactions observed panel, or the Product model.',explain:'The iron took oxygen from Unknown X and became iron oxide (rust).'},
+   {id:'energy',type:'mc',prompt:'Did the reaction happen at low energy (below 50%)?',opts:[{v:'y',t:'Yes, it happened at low energy'},{v:'n',t:'No, it needed high energy'}],answer:'n',
+    hint:'Turn the slider below 50% and watch. Then turn it up high.',explain:'The particles needed a lot of energy to break their bonds and react.'},
+   {id:'mass',type:'mc',prompt:'Look at the Atom count and the Conservation of mass scale. What happened to the total number of atoms during the reaction?',opts:[{v:'up',t:'It went up'},{v:'down',t:'It went down'},{v:'same',t:'It stayed the same'}],answer:'same',
+    hint:'Compare the Total column before and after. Does the scale stay level?',explain:'The atoms were rearranged into new substances. None were created or destroyed.'}
+  ]},
+ {id:'report',title:'Case report',
+  body:`<p>Time to report to the city. Use your test results as evidence.</p>`,
+  tasks:[],
+  qs:[
+   {id:'claim',type:'mc',prompt:'Claim: Unknown X is…',opts:SUSP_OPTS,answer:'nitrate',hint:'Which suspect is still on the board?',explain:'Unknown X is sodium nitrate fertilizer.'},
+   {id:'evidence',type:'multi',prompt:'Evidence: which observations support your claim? Choose all that apply.',
+    opts:[{v:'a',t:'It dissolved completely in water'},{v:'b',t:'Its dissolved particles are charged ions'},{v:'c',t:'Its particles contain Na, N and O atoms'},{v:'d',t:'It reacted with iron at high energy to make rust'},{v:'e',t:'It is a white powder'}],answer:['a','b','c','d'],
+    hint:'Every suspect is a white powder. Does that observation help tell them apart?',explain:'Each test removed suspects. Being white did not, because every suspect is white.'},
+   {id:'reason',type:'text',prompt:'Reasoning: explain how your evidence rules out each of the other suspects.',min:40},
+   {id:'risk',type:'mc',prompt:'Sodium nitrate is a fertilizer. If rain washes it into the creek, what is most likely to happen?',
+    opts:[{v:'a',t:'The creek turns salty like the ocean'},{v:'b',t:'Algae grow too fast, then use up the oxygen fish need'},{v:'c',t:'Nothing, because it dissolves and is gone'}],answer:'b',
+    hint:'Fertilizer helps plants grow. And remember the magnifier: dissolved does not mean gone.',explain:'Fertilizer in water feeds an algae bloom. When the algae die and rot, oxygen levels drop and fish can die.'},
+   {id:'recommend',type:'text',prompt:'Recommendation: what should the city do about the spill before the rain arrives?',min:20}
+  ]}
+];
+const CASE_KEY='creekside-case-v1';
+let cs=freshCase();
+function freshCase(){return {stage:0,name:'',ans:{},ok:{},tries:{},tasks:{},crossedBy:{}}}
+try{const raw=localStorage.getItem(CASE_KEY);if(raw)cs=Object.assign(freshCase(),JSON.parse(raw))}catch(e){}
+function saveCase(){try{localStorage.setItem(CASE_KEY,JSON.stringify(cs))}catch(e){}}
+const crossedSet=(except)=>new Set(Object.entries(cs.crossedBy).filter(([k])=>k!==except).flatMap(([,v])=>v));
+
+const cp=$('casePanel');
+function setCase(on){
+  caseOn=on;cp.hidden=!on;document.body.classList.toggle('case-open',on);$('caseOpen').setAttribute('aria-pressed',String(on));
+  $('caseOpen').textContent=on?'Close case file':'STEM Case: Creekside Spill';
+  renderShelf();buildSolShelf();renderChips();if(on)renderCase();
+  requestAnimationFrame(()=>queueResize());
+}
+$('caseOpen').onclick=()=>setCase(!caseOn);
+
+function qDone(q){const a=cs.ans[q.id];
+  if(q.type==='text')return typeof a==='string'&&a.trim().length>=q.min;
+  if(q.answer==null)return a!=null;
+  return !!cs.ok[q.id];}
+function stageDone(st){return st.tasks.every(t=>cs.tasks[t.id])&&st.qs.every(qDone)}
+function checkQ(q){
+  const a=cs.ans[q.id];let ok;
+  if(q.type==='mc')ok=a===q.answer;
+  else{const sel=new Set(a||[]),need=new Set(q.answer),allowed=new Set([...need,...(q.cross?crossedSet(q.id):[])]);
+    ok=[...need].every(v=>sel.has(v))&&[...sel].every(v=>allowed.has(v));}
+  cs.tries[q.id]=(cs.tries[q.id]||0)+1;cs.ok[q.id]=ok;
+  if(ok&&q.cross)cs.crossedBy[q.id]=q.answer.slice();
+  saveCase();
+}
+function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function qHTML(q){
+  const a=cs.ans[q.id],ok=cs.ok[q.id],tried=cs.tries[q.id]>0,crossed=crossedSet(q.id);
+  let inner='';
+  if(q.type==='text'){
+    inner=`<textarea id="q_${q.id}" data-q="${q.id}" rows="${q.min>30?4:3}" placeholder="Write at least ${q.min} characters">${esc(a||'')}</textarea>`;
+  } else {
+    const multi=q.type==='multi';
+    inner='<div class="opts">'+q.opts.map(o=>{const on=multi?(a||[]).includes(o.v):a===o.v,out=q.cross&&crossed.has(o.v);
+      return `<label class="opt${out?' gone':''}"><input type="${multi?'checkbox':'radio'}" name="q_${q.id}" data-q="${q.id}" value="${o.v}"${on?' checked':''}${ok&&q.answer!=null?' disabled':''}> <span>${o.t}${out?' <em>(ruled out)</em>':''}</span></label>`}).join('')+'</div>';
+    if(q.answer!=null&&!ok)inner+=`<button type="button" class="btn checkbtn" data-check="${q.id}">Check answer</button>`;
+  }
+  let fb='';
+  if(q.answer!=null&&tried)fb=ok?`<p class="fb ok"><b>Correct.</b> ${q.explain||''}</p>`:`<p class="fb no"><b>Not yet.</b> ${q.hint||'Look again and try once more.'}</p>`;
+  if(q.answer==null&&q.type==='mc'&&a!=null)fb='<p class="fb ok">Prediction saved. You will find out if you were right.</p>';
+  return `<div class="q" id="qb_${q.id}"><p class="qp">${q.prompt}</p>${inner}${fb}</div>`;
+}
+function reportText(){
+  const T=(id)=>{const q=STAGES.flatMap(s=>s.qs).find(x=>x.id===id),a=cs.ans[id];if(a==null)return '(no answer)';
+    if(q.type==='text')return a;const lab=v=>(q.opts.find(o=>o.v===v)||{t:v}).t;return Array.isArray(a)?a.map(lab).join('; '):lab(a)};
+  const all=STAGES.flatMap(s=>s.qs).filter(q=>q.answer!=null),first=all.filter(q=>cs.ok[q.id]&&cs.tries[q.id]===1).length;
+  return `THE CREEKSIDE SPILL: CASE REPORT
+Field chemist: ${cs.name||'(name not entered)'}
+
+PREDICTION: ${T('predict')}
+Why: ${T('why')}
+
+TEST 1, SOLUBILITY: ${T('sol')}. Ruled out: ${T('out1')}
+TEST 2, MAGNIFIER: ${T('ions')}. Atoms seen: ${T('atoms')}. Ruled out: ${T('out2')}; ${T('out3')}
+TEST 3, REACTION WITH IRON: ${T('prod')}. Energy needed: ${T('energy')}. Total atoms: ${T('mass')}
+
+CLAIM: Unknown X is ${T('claim')}
+EVIDENCE: ${T('evidence')}
+REASONING: ${T('reason')}
+RISK TO THE CREEK: ${T('risk')}
+RECOMMENDATION: ${T('recommend')}
+
+Checked questions correct on the first try: ${first} of ${all.length}`;
+}
+function renderCase(){
+  if(!caseOn)return;
+  const n=STAGES.length,done=cs.stage>=n,crossed=crossedSet(null);
+  const steps=STAGES.map((s,i)=>`<li class="${i<cs.stage?'done':i===cs.stage?'now':''}"><span>${i+1}</span><small>${s.title.replace(/^Test \d: /,'')}</small></li>`).join('');
+  const sus=SUSPECTS.map(s=>`<div class="sus${crossed.has(s.id)?' out':''}"><b>${s.f}</b><span>${s.name}</span><small>${s.use}</small>${crossed.has(s.id)?'<i>Ruled out</i>':''}</div>`).join('');
+  let body;
+  if(done){
+    body=`<div class="stage"><h3>Case closed</h3>
+      <p>Nice work, field chemist. You identified Unknown X as <b>sodium nitrate fertilizer</b> and used three different tests as evidence.</p>
+      <p>Copy your report and paste it where your teacher asks.</p>
+      <pre class="report" id="caseReport">${esc(reportText())}</pre>
+      <div class="navrow"><button type="button" class="btn spark" id="caseCopy">Copy my report</button><button type="button" class="btn" id="caseBack">Back</button></div>
+      <p class="copymsg" id="copyMsg" aria-live="polite"></p>
+      <button type="button" class="linkbtn" id="caseRestart">Start the case over</button></div>`;
+  } else {
+    const st=STAGES[cs.stage];
+    const tasks=st.tasks.length?`<ul class="tasks" id="caseTasks">${st.tasks.map(t=>`<li data-t="${t.id}" class="${cs.tasks[t.id]?'ok':''}">${t.html}</li>`).join('')}</ul>`:'';
+    const name=cs.stage===0?`<label class="namefield">Your name <input id="caseName" type="text" value="${esc(cs.name)}" autocomplete="name"></label>`:'';
+    body=`<div class="stage"><h3><span class="snum">Stage ${cs.stage+1} of ${n}</span>${st.title}</h3>${name}<div class="story">${st.body}</div>
+      ${tasks}${st.tip?`<p class="tip">${st.tip}</p>`:''}
+      ${st.qs.map(qHTML).join('')}
+      <div class="navrow">${cs.stage>0?'<button type="button" class="btn" id="caseBack">Back</button>':''}
+      <button type="button" class="btn spark" id="caseNext">${cs.stage===n-1?'Close the case':'Next stage'}</button></div>
+      <p class="navnote" id="navNote"></p></div>`;
+  }
+  cp.innerHTML=`<div class="case-top"><div><p class="eyebrow">STEM case</p><h2>The Creekside Spill</h2></div>
+    <button type="button" class="btn small" id="caseClose" aria-label="Close case file">Close</button></div>
+    <ol class="steps">${steps}</ol>
+    <section><h4>Suspects</h4><div class="suspects">${sus}</div></section>${body}`;
+  updateNav();
+}
+function updateNav(){
+  const nb=$('caseNext');if(!nb)return;const st=STAGES[cs.stage],ok=stageDone(st);
+  nb.disabled=!ok;$('navNote').textContent=ok?'':'Finish the tasks and questions above to continue.';
+}
+function tickCase(){
+  if(!caseOn||cs.stage>=STAGES.length)return;
+  let changed=false;
+  for(const t of STAGES[cs.stage].tasks){if(!cs.tasks[t.id]&&t.check()){cs.tasks[t.id]=true;changed=true;
+    const li=cp.querySelector(`li[data-t="${t.id}"]`);if(li)li.classList.add('ok')}}
+  if(changed){saveCase();updateNav()}
+}
+setInterval(tickCase,400);
+cp.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');if(g){showView(g.dataset.go);document.querySelector('.views').scrollIntoView({behavior:'smooth',block:'start'});return}
+  const c=e.target.closest('[data-check]');if(c){const q=STAGES[cs.stage].qs.find(x=>x.id===c.dataset.check);
+    if(cs.ans[q.id]==null||(Array.isArray(cs.ans[q.id])&&!cs.ans[q.id].length)){const b=$('qb_'+q.id);if(b&&!b.querySelector('.fb'))b.insertAdjacentHTML('beforeend','<p class="fb no">Choose an answer first.</p>');return}
+    checkQ(q);renderCase();const nb=$('qb_'+q.id);if(nb)nb.scrollIntoView({block:'nearest'});return}
+  const id=e.target.id;
+  if(id==='caseClose')return setCase(false);
+  if(id==='caseNext'&&!e.target.disabled){cs.stage++;saveCase();renderCase();cp.scrollTop=0;return}
+  if(id==='caseBack'){cs.stage=Math.max(0,cs.stage-1);saveCase();renderCase();cp.scrollTop=0;return}
+  if(id==='caseRestart'){$('caseRestart').outerHTML='<span class="confirm">Erase all your answers? <button type="button" class="btn small" id="caseRestartYes">Yes, start over</button> <button type="button" class="btn small" id="caseRestartNo">Keep them</button></span>';return}
+  if(id==='caseRestartYes'){cs=freshCase();caseFlags.lensUnk=false;saveCase();renderCase();return}
+  if(id==='caseRestartNo'){renderCase();return}
+  if(id==='caseCopy'){const txt=reportText(),msg=$('copyMsg');
+    const fallback=()=>{const r=document.createRange();r.selectNodeContents($('caseReport'));const s=getSelection();s.removeAllRanges();s.addRange(r);msg.textContent='The report is selected. Press Ctrl+C (or ⌘+C) to copy it.'};
+    try{navigator.clipboard.writeText(txt).then(()=>{msg.textContent='Copied. Paste it into your assignment.'},fallback)}catch(err){fallback()}}
+});
+cp.addEventListener('change',e=>{const el=e.target,qid=el.dataset.q;if(!qid)return;const q=STAGES[cs.stage].qs.find(x=>x.id===qid);
+  if(q.type==='multi')cs.ans[qid]=[...cp.querySelectorAll(`input[name="q_${qid}"]:checked`)].map(i=>i.value);
+  else if(q.type==='mc'){cs.ans[qid]=el.value;if(q.answer==null){saveCase();renderCase();return}}
+  saveCase();updateNav()});
+cp.addEventListener('input',e=>{const el=e.target;
+  if(el.id==='caseName'){cs.name=el.value;saveCase();return}
+  if(el.tagName==='TEXTAREA'&&el.dataset.q){cs.ans[el.dataset.q]=el.value;saveCase();updateNav()}});
+try{if(location.hash==='#case')setCase(true)}catch(e){}
+})();
+</script>
+</body>
+</html>
